@@ -6,9 +6,7 @@
 **SQLite** を内蔵し、完全な Web フロントエンド（HTML/CSS/JS）と JWT 認証を備え、**すぐに使えて単一バイナリで配布**、Windows / macOS / Linux に対応します。
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ infrastructure (SeaORM Repo 実装 / 設定 / データベース)
 | プラットフォーム | 状態 | 説明 |
 |---|---|---|
 | Windows x64 | ✅ | 推奨。Inno Setup インストーラスクリプトも同梱 |
-| macOS（Intel / Apple Silicon） | ✅ CI ビルド | ユニバーサルバイナリを `build.yml` で生成 |
+| macOS（Intel / Apple Silicon） | ✅ CI ビルド | ユニバーサルバイナリを `release.yml` で生成 |
 | Linux x64 | ✅ CI ビルド | 既定のデータディレクトリは `/wms`（ボリュームをマウント可能） |
 
 ## ビルド
@@ -106,7 +104,7 @@ cargo build --release
 ## ビルド済み / クロスプラットフォーム成果物
 
 - **Releases**：<https://github.com/shuying-code/rwms/releases>（Windows / macOS universal / Linux x64）。
-- **CI マトリクス**：`.github/workflows/ci.yml` が 3 プラットフォームでビルド。`build.yml` が成果物をパッケージし、タグ時に Release へ添付します。
+- **統合リリースワークフロー**：`.github/workflows/release.yml`（`Release Build`）が手動または `vXX.XX.XX` タグで 3 プラットフォーム成果物と GHCR イメージを生成し、`SHA256SUMS.txt` を付与します。
 - **コンテナイメージ（GHCR）**：
 
 ```bash
@@ -170,16 +168,19 @@ SQLite ファイル `wms.db` の位置はプラットフォームごとに決ま
 ## プロジェクト構成
 
 ```
-src/
-  main.rs                  エントリ：設定読込、ログ/DB 初期化、ルート構成、サーバー起動
-  state.rs                 共有アプリ状態（各サービスインスタンス）
-  interfaces/              インターフェース層：routes / handlers / DTO
-  application/             アプリケーション層：各 Service（認証/資材/分類/倉庫/仕入先/顧客/入庫/出庫/在庫）
-  domain/                  ドメイン層：aggregate / repository trait / domain_service
-  infrastructure/          インフラ層：SeaORM model & repository 実装 / 設定 / スキーマ / JWT
-static/                    フロントエンドページ（HTML/CSS/JS）
+crates/
+  rwms-domain/             ドメイン層：集約、値オブジェクト、リポジトリ trait、ドメインサービス
+  rwms-application/        アプリケーション層：ユースケースサービスと DTO
+  rwms-infrastructure/     インフラ層：SeaORM モデル/リポジトリ実装、設定、DB 初期化
+  rwms-interfaces/         インターフェース層：HTTP ルート、コントローラー、JWT ミドルウェア、AppState
+  rwms-server/             エントリポイント（main.rs）：DI 構成と Axum HTTP サーバー
+static/                    フロントエンド（HTML/CSS/JS、10 ページ）
+docs/                      マニュアル・フィードバックガイド・索引
+.github/workflows/         統合リリースワークフロー（release.yml）
 application.yml            アプリ設定
-installer.iss / setup.iss  Inno Setup インストーラスクリプト（Windows）
+Dockerfile                 コンテナイメージビルド
+installer.iss / setup.iss  Inno Setup スクリプト（Windows）
+build.ps1                  Windows ローカルパッケージスクリプト
 ```
 
 ## 動作確認
@@ -214,6 +215,9 @@ installer.iss / setup.iss  Inno Setup インストーラスクリプト（Window
 
 ## 更新サマリ
 
+- **5-crate 並列ワークスペース**：`rwms-domain` / `rwms-application` / `rwms-infrastructure` / `rwms-interfaces` / `rwms-server` に分割。
+- **統合リリースワークフロー**：`.github/workflows/release.yml`（`Release Build`）に一本化し、`vXX.XX.XX` タグ・`SHA256SUMS.txt`・GHCR イメージを自動生成。
+- **ソースコード中国語行コメント**：Rust / HTML / PowerShell 全体に中国語コメントを付与。
 - 初回公開版：WMS バックエンド API 一式 + Web フロントエンド内蔵 + JWT 認証。
 - クロスプラットフォームビルド（Windows / macOS / Linux）+ コンテナイメージ（GHCR）。
 - 詳細は `CHANGELOG.md` と `DEPLOYMENT.md` を参照。

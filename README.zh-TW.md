@@ -6,9 +6,7 @@
 內嵌 **SQLite**，內建完整 Web 前端（HTML/CSS/JS）與 JWT 認證，**開箱即用、單一二進位檔部署**，支援 Windows / macOS / Linux。
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ infrastructure (SeaORM Repo 實作 / 設定 / 資料庫)
 | 平台 | 狀態 | 說明 |
 |---|---|---|
 | Windows x64 | ✅ | 推薦；亦提供 Inno Setup 安裝程式腳本 |
-| macOS（Intel / Apple Silicon） | ✅ CI 建置 | 通用二進位檔由 `build.yml` 產出 |
+| macOS（Intel / Apple Silicon） | ✅ CI 建置 | 通用二進位檔由 `release.yml` 產出 |
 | Linux x64 | ✅ CI 建置 | 資料目錄預設 `/wms`（可掛載磁碟區） |
 
 ## 建置
@@ -106,7 +104,7 @@ cargo build --release
 ## 預編譯 / 跨平台產物
 
 - **Releases**：<https://github.com/shuying-code/rwms/releases>（Windows / macOS universal / Linux x64）。
-- **CI 建置矩陣**：`.github/workflows/ci.yml` 三平台建置；`build.yml` 打包產物，打 tag 時自動附加至 Release。
+- **統一發布工作流**：`.github/workflows/release.yml`（`Release Build`）支援手動觸發與 `vXX.XX.XX` 標籤觸發，並行建置三平台產物與 GHCR 映像並產生 `SHA256SUMS.txt`。
 - **容器映像（GHCR）**：
 
 ```bash
@@ -170,16 +168,19 @@ SQLite 檔案 `wms.db` 的位置由程式依平台決定：
 ## 專案結構
 
 ```
-src/
-  main.rs                  程式入口：載入設定、初始化日誌/資料庫、組裝路由、啟動服務
-  state.rs                 應用共享狀態（各應用層服務實例）
-  interfaces/              介面層：routes / handlers / DTO
-  application/             應用層：各業務 Service（認證/物資/分類/倉庫/供應商/客戶/入庫/出庫/庫存）
-  domain/                  領域層：aggregate / repository trait / domain_service
-  infrastructure/          基礎設施層：SeaORM model & repository 實作 / 設定 / 建表 / JWT
-static/                    前端頁面（HTML/CSS/JS）
+crates/
+  rwms-domain/             領域層：aggregate、值物件、repository trait、領域服務
+  rwms-application/        應用層：各業務 Service 用例編排與 DTO
+  rwms-infrastructure/     基礎設施層：SeaORM 實體/倉儲實作、設定與資料庫初始化
+  rwms-interfaces/         介面層：HTTP 路由、控制器、JWT 中介軟體、AppState
+  rwms-server/             啟動入口（main.rs）：組合根裝配與 Axum HTTP 服務
+static/                    前端頁面（HTML/CSS/JS，10 個頁面）
+docs/                      操作手冊、回饋指南與文件索引
+.github/workflows/         統一發布工作流（release.yml）
 application.yml            應用設定
-installer.iss / setup.iss  Inno Setup 安裝程式腳本（Windows）
+Dockerfile                 容器映像建置
+installer.iss / setup.iss  Inno Setup 安裝包腳本（Windows）
+build.ps1                  Windows 本機打包腳本
 ```
 
 ## 驗收
@@ -214,6 +215,9 @@ installer.iss / setup.iss  Inno Setup 安裝程式腳本（Windows）
 
 ## 更新摘要
 
+- **多 Crate 並行架構**：拆分為 `rwms-domain`、`rwms-application`、`rwms-infrastructure`、`rwms-interfaces`、`rwms-server` 5 個獨立 Crate。
+- **統一發布流程**：GitHub Actions 統一為單一 `.github/workflows/release.yml`（`Release Build`），自動遞增 `vXX.XX.XX` 標籤並產生 `SHA256SUMS.txt` 與 GHCR 映像。
+- **原始碼逐行中文註解**：完整補充 Rust / HTML / PowerShell 中文註解。
 - 首個公開版本：完整 WMS 後端 API + 內建 Web 前端 + JWT 認證。
 - 跨平台建置（Windows / macOS / Linux）+ 容器映像（GHCR）。
 - 詳見 `CHANGELOG.md` 與 `DEPLOYMENT.md`。

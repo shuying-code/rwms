@@ -6,9 +6,7 @@
 Встроенный **SQLite**, полноценный веб-интерфейс (HTML/CSS/JS) и аутентификация JWT — **готово к работе, развёртывается одним бинарником**; работает на Windows / macOS / Linux.
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ infrastructure (реализация SeaORM Repo / конфигурация / б
 | Платформа | Статус | Примечание |
 |---|---|---|
 | Windows x64 | ✅ | Рекомендуется; также есть скрипт установщика Inno Setup |
-| macOS (Intel / Apple Silicon) | ✅ сборка CI | Универсальный бинарник собирается `build.yml` |
+| macOS (Intel / Apple Silicon) | ✅ сборка CI | Универсальный бинарник собирается `release.yml` |
 | Linux x64 | ✅ сборка CI | Каталог данных по умолчанию `/wms` (можно смонтировать том) |
 
 ## Сборка
@@ -106,7 +104,7 @@ cargo build --release
 ## Готовые / кроссплатформенные артефакты
 
 - **Releases**: <https://github.com/shuying-code/rwms/releases> (Windows / macOS universal / Linux x64).
-- **Матрица CI**: `.github/workflows/ci.yml` собирает на трёх платформах; `build.yml` упаковывает артефакты и прикрепляет их к Release по тегу.
+- **Единый workflow релиза**: `.github/workflows/release.yml` (`Release Build`) собирает артефакты для трёх платформ и образ GHCR по ручному запуску или тегу `vXX.XX.XX` и добавляет `SHA256SUMS.txt`.
 - **Образ контейнера (GHCR)**:
 
 ```bash
@@ -170,16 +168,19 @@ rwms                 # запуск сервера (по умолчанию 0.0.
 ## Структура проекта
 
 ```
-src/
-  main.rs                  точка входа: загрузка конфигурации, инициализация логов/БД, маршруты, запуск сервера
-  state.rs                 общее состояние приложения (экземпляры сервисов)
-  interfaces/              слой интерфейсов: routes / handlers / DTO
-  application/             слой приложения: сервисы (auth/material/category/warehouse/supplier/customer/inbound/outbound/stock)
-  domain/                  доменный слой: aggregate / repository trait / domain_service
-  infrastructure/          инфраструктура: реализация SeaORM model & repository / конфигурация / схема / JWT
-static/                    страницы фронтенда (HTML/CSS/JS)
+crates/
+  rwms-domain/             доменный слой: агрегаты, объекты-значения, trait репозиториев, доменные сервисы
+  rwms-application/        слой приложения: сервисы сценариев использования и DTO
+  rwms-infrastructure/     инфраструктура: модели/репозитории SeaORM, конфигурация, инициализация БД
+  rwms-interfaces/         слой интерфейсов: HTTP-маршруты, контроллеры, JWT middleware, AppState
+  rwms-server/             точка входа (main.rs): композиция зависимостей и Axum HTTP-сервер
+static/                    веб-страницы (HTML/CSS/JS, 10 страниц)
+docs/                      руководство пользователя, обратная связь, индекс
+.github/workflows/         единый workflow релиза (release.yml)
 application.yml            конфигурация приложения
-installer.iss / setup.iss  скрипты установщика Inno Setup (Windows)
+Dockerfile                 сборка контейнерного образа
+installer.iss / setup.iss  скрипты Inno Setup (Windows)
+build.ps1                  локальная сборка пакетов (Windows)
 ```
 
 ## Проверка
@@ -214,6 +215,9 @@ installer.iss / setup.iss  скрипты установщика Inno Setup (Win
 
 ## Краткое описание обновлений
 
+- **Параллельный workspace из 5 crate**: `rwms-domain`, `rwms-application`, `rwms-infrastructure`, `rwms-interfaces`, `rwms-server`.
+- **Единый workflow релиза**: `.github/workflows/release.yml` (`Release Build`) с автоинкрементом тега `vXX.XX.XX`, `SHA256SUMS.txt` и GHCR.
+- **Построчные комментарии на китайском**: добавлены ко всем исходникам Rust / HTML / PowerShell.
 - Первый публичный релиз: полный backend API WMS + встроенный веб-фронтенд + аутентификация JWT.
 - Кроссплатформенные сборки (Windows / macOS / Linux) + образ контейнера (GHCR).
 - Подробности см. в `CHANGELOG.md` и `DEPLOYMENT.md`.

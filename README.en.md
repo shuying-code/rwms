@@ -7,9 +7,7 @@
 A **local-first, single-binary, zero-external-database** Warehouse Management System (WMS) built with **Rust + Axum + SeaORM**. It embeds **SQLite**, ships a complete web frontend (HTML/CSS/JS) and JWT authentication — **ready out of the box, deploy as one binary** — on Windows / macOS / Linux.
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -80,7 +78,7 @@ Pages in `static/`: `login.html` (login), `index.html` (home), `material.html` (
 | Platform | Status | Notes |
 |---|---|---|
 | Windows x64 | ✅ | Recommended; also ships an Inno Setup installer script |
-| macOS (Intel / Apple Silicon) | ✅ CI build | Universal binary produced by `build.yml` |
+| macOS (Intel / Apple Silicon) | ✅ CI build | Universal binary produced by `release.yml` |
 | Linux x64 | ✅ CI build | Default data dir `/wms` (mountable volume) |
 
 ## Build
@@ -107,7 +105,7 @@ cargo build --release
 ## Prebuilt / cross-platform artifacts
 
 - **Releases**: <https://github.com/shuying-code/rwms/releases> (Windows / macOS universal / Linux x64).
-- **CI matrix**: `.github/workflows/ci.yml` builds on three platforms; `build.yml` packages artifacts and attaches them to a Release on tag.
+- **Unified release workflow**: `.github/workflows/release.yml` (`Release Build`) builds Windows / macOS universal / Linux x64 artifacts and GHCR images on manual dispatch or `vXX.XX.XX` tags, generating `SHA256SUMS.txt`.
 - **Container image (GHCR)**:
 
 ```bash
@@ -171,16 +169,19 @@ Log files live in the same directory as the database (`wms.log`, rotated daily).
 ## Project structure
 
 ```
-src/
-  main.rs                  entry: load config, init logging/db, wire routes, start server
-  state.rs                 shared app state (service instances)
-  interfaces/              interface layer: routes / handlers / DTO
-  application/             application layer: services (auth/material/category/warehouse/supplier/customer/inbound/outbound/stock)
-  domain/                  domain layer: aggregate / repository trait / domain_service
-  infrastructure/          infrastructure: SeaORM model & repository impl / config / schema / JWT
-static/                    frontend pages (HTML/CSS/JS)
+crates/
+  rwms-domain/             domain layer: aggregates, value objects, repository traits, domain services
+  rwms-application/        application layer: use-case services & DTOs
+  rwms-infrastructure/     infrastructure layer: SeaORM models/repos, config, database init
+  rwms-interfaces/         interface layer: HTTP routes, controllers, JWT middleware, AppState
+  rwms-server/             binary entrypoint (main.rs): composition root, Axum HTTP server
+static/                    frontend pages (HTML/CSS/JS, 10 pages)
+docs/                      user manual, feedback guide, docs index
+.github/workflows/         unified release workflow (release.yml)
 application.yml            app config
+Dockerfile                 container image build
 installer.iss / setup.iss  Inno Setup installer scripts (Windows)
+build.ps1                  Windows local packaging script
 ```
 
 ## Verification
@@ -215,6 +216,9 @@ Found a problem or have a suggestion? Please use GitHub Issues: <https://github.
 
 ## Changelog summary
 
+- **5-crate parallel workspace**: split into `rwms-domain`, `rwms-application`, `rwms-infrastructure`, `rwms-interfaces`, and `rwms-server`.
+- **Unified release workflow**: consolidated into `.github/workflows/release.yml` (`Release Build`) with auto-incrementing `vXX.XX.XX` tags, `SHA256SUMS.txt`, and GHCR images.
+- **Line-by-line Chinese comments**: annotated Rust / HTML / PowerShell sources.
 - First public release: full WMS backend API + built-in web frontend + JWT auth.
 - Cross-platform builds (Windows / macOS / Linux) + container image (GHCR).
 - See `CHANGELOG.md` and `DEPLOYMENT.md` for details.

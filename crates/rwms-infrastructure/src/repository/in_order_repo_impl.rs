@@ -3,7 +3,7 @@
 // ============================================
 
 use async_trait::async_trait;  // 异步 trait 宏
-use sea_orm::{EntityTrait, QueryOrder, PaginatorTrait, ActiveModelTrait, DatabaseConnection, DatabaseTransaction, Set};
+use sea_orm::{EntityTrait, QueryOrder, PaginatorTrait, ActiveModelTrait, DatabaseConnection, DatabaseTransaction, Set}; // 引入模块 sea_orm::
 // EntityTrait: 提供 find / find_by_id 等查询方法
 // QueryOrder: ORDER BY 排序
 // PaginatorTrait: 分页查询
@@ -24,132 +24,132 @@ use super::super::model::in_order as sea_in_order;  // SeaORM 自动生成的入
 
 /// 基于 SeaORM 的入库单仓储实现
 /// 持有数据库连接，实现 InOrderRepository trait
-pub struct SeaOrmInOrderRepository {
+pub struct SeaOrmInOrderRepository { // 定义结构体 SeaOrmInOrderRepository
     db: DatabaseConnection,  // SeaORM 数据库连接实例
-}
+} // 结束代码块
 
-impl SeaOrmInOrderRepository {
+impl SeaOrmInOrderRepository { // 实现方法或特征
     /// 构造函数，接收数据库连接创建仓储实例
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
-    }
-}
+    pub fn new(db: DatabaseConnection) -> Self { // 定义公开函数 new
+        Self { db } // 构造或分支 Self
+    } // 结束代码块
+} // 结束代码块
 
 // === ORM Model → 领域实体 转换 ===
-impl From<sea_in_order::Model> for InOrder {
-    fn from(m: sea_in_order::Model) -> Self {
-        InOrder::reconstitute(
-            m.order_id,
-            m.warehouse_id,
-            m.supplier_id,
-            m.operator_id,
-            m.contact.map(|s| Contact::new(s).unwrap()),                                 // Option<String> → Option<Contact>
-            m.phone.map(|s| Phone::new(s).unwrap()),                                     // Option<String> → Option<Phone>
-            OrderStatus::from_str(&m.order_status).unwrap_or(OrderStatus::Pending),
-            m.order_type.as_deref().and_then(OrderType::from_str).unwrap_or(OrderType::Inbound),  // Option<String> → OrderType
-            m.purchase_time,
-            m.complete_time,
-            m.remark,
+impl From<sea_in_order::Model> for InOrder { // 实现方法或特征
+    fn from(m: sea_in_order::Model) -> Self { // 定义函数 from
+        InOrder::reconstitute( // 执行语句
+            m.order_id, // 执行语句
+            m.warehouse_id, // 执行语句
+            m.supplier_id, // 执行语句
+            m.operator_id, // 执行语句
+            m.contact.map(|s| Contact::new(s).unwrap()),                                 // Option<String> → Option<Contact>（执行语句）
+            m.phone.map(|s| Phone::new(s).unwrap()),                                     // Option<String> → Option<Phone>（执行语句）
+            OrderStatus::from_str(&m.order_status).unwrap_or(OrderStatus::Pending), // 执行语句
+            m.order_type.as_deref().and_then(OrderType::from_str).unwrap_or(OrderType::Inbound),  // Option<String> → OrderType（执行语句）
+            m.purchase_time, // 执行语句
+            m.complete_time, // 执行语句
+            m.remark, // 执行语句
             Vec::new(),   // items 需单独查询后通过 set_items 设置
-        )
-    }
-}
+        ) // 结束代码块
+    } // 结束代码块
+} // 结束代码块
 
 // === 领域实体 → ORM ActiveModel 转换 ===
-impl From<InOrder> for sea_in_order::ActiveModel {
-    fn from(o: InOrder) -> Self {
+impl From<InOrder> for sea_in_order::ActiveModel { // 实现方法或特征
+    fn from(o: InOrder) -> Self { // 定义函数 from
         let order_status = o.order_status().to_string();       // 在部分移动前提取订单状态
         let complete_time = o.complete_time().clone();         // 在部分移动前提取完成时间
-        sea_in_order::ActiveModel {
+        sea_in_order::ActiveModel { // 字段/参数 sea_in_order
             order_id: Set(o.order_id().to_string()),           // Set 包装表示该字段已被显式赋值
             warehouse_id: Set(o.warehouse_id().to_string()),   // 仓库ID
             supplier_id: Set(o.supplier_id()),                 // 供应商ID
             operator_id: Set(o.operator_id().to_string()),     // 操作员ID
-            contact: Set(o.contact().clone().map(|c| c.as_str().to_string())),   // Option<Contact> → Option<String>
-            phone: Set(o.phone().clone().map(|p| p.as_str().to_string())),         // Option<Phone> → Option<String>
+            contact: Set(o.contact().clone().map(|c| c.as_str().to_string())),   // Option<Contact> → Option<String>（字段/参数 contact）
+            phone: Set(o.phone().clone().map(|p| p.as_str().to_string())),         // Option<Phone> → Option<String>（字段/参数 phone）
             order_status: Set(order_status),                   // 订单状态转回字符串存入数据库
-            order_type: Set(Some(o.order_type().as_str().to_string())),           // OrderType → Option<String>
+            order_type: Set(Some(o.order_type().as_str().to_string())),           // OrderType → Option<String>（字段/参数 order_type）
             purchase_time: Set(o.purchase_time().clone()),     // 采购时间
             complete_time: Set(complete_time),                 // 完成时间
             remark: Set(o.remark().clone()),                   // 备注信息
-        }
-    }
-}
+        } // 结束代码块
+    } // 结束代码块
+} // 结束代码块
 
-#[async_trait]
-impl InOrderRepository for SeaOrmInOrderRepository {
+#[async_trait] // 启用异步特征支持
+impl InOrderRepository for SeaOrmInOrderRepository { // 实现方法或特征
     /// 根据入库单ID查询单条入库单记录
     /// 返回 Option<InOrder>，不存在则返回 None
-    async fn find_by_id(&self, order_id: &str) -> RepositoryResult<Option<InOrder>> {
-        sea_in_order::Entity::find_by_id(order_id)   // SELECT * FROM in_order WHERE order_id = ?
+    async fn find_by_id(&self, order_id: &str) -> RepositoryResult<Option<InOrder>> { // 定义异步函数 find_by_id
+        sea_in_order::Entity::find_by_id(order_id)   // SELECT * FROM in_order WHERE order_id = ?（字段/参数 sea_in_order）
             .one(&self.db).await                      // 取至多一条记录
             .map(|opt| opt.map(InOrder::from))        // 若存在则转换为领域实体
             .map_err(crate::repository::map_db_err)           // SeaORM 错误 → 仓储层错误
-    }
+    } // 结束代码块
 
     /// 分页查询入库单记录，按采购时间降序排列（最新记录在前）
     /// page: 页码（从0开始），page_size: 每页条数
-    async fn list_paginated(&self, page: u64, page_size: u64) -> RepositoryResult<Vec<InOrder>> {
-        sea_in_order::Entity::find()
-            .order_by_desc(sea_in_order::Column::PurchaseTime)   // ORDER BY purchase_time DESC
+    async fn list_paginated(&self, page: u64, page_size: u64) -> RepositoryResult<Vec<InOrder>> { // 定义异步函数 list_paginated
+        sea_in_order::Entity::find() // 字段/参数 sea_in_order
+            .order_by_desc(sea_in_order::Column::PurchaseTime)   // ORDER BY purchase_time DESC（调用方法 order_by_desc）
             .paginate(&self.db, page_size)                        // 设置每页大小
             .fetch_page(page).await                               // 获取指定页的数据
-            .map(|list| list.into_iter().map(InOrder::from).collect())
-            .map_err(crate::repository::map_db_err)
-    }
+            .map(|list| list.into_iter().map(InOrder::from).collect()) // 映射转换值
+            .map_err(crate::repository::map_db_err) // 错误处理与转换
+    } // 结束代码块
 
     /// 在事务中创建入库单
     /// 将领域实体转换为 ActiveModel 后在事务内插入
     /// 通常与入库明细的创建在同一个事务中执行，保证入库单与明细的原子性
-    async fn create_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder> {
-        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap();
+    async fn create_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder> { // 定义异步函数 create_in_txn
+        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap(); // 绑定变量 txn
         sea_in_order::ActiveModel::from(order)   // 领域实体 → ActiveModel
             .insert(txn).await                    // INSERT INTO in_order (...) 在事务内执行
             .map(InOrder::from)                   // 插入结果 → 领域实体
-            .map_err(crate::repository::map_db_err)
-    }
+            .map_err(crate::repository::map_db_err) // 错误处理与转换
+    } // 结束代码块
 
     /// 更新入库单记录（非事务版本）
     /// 根据主键更新，需确保 order_id 已存在
-    async fn update(&self, order: InOrder) -> RepositoryResult<InOrder> {
-        sea_in_order::ActiveModel::from(order)
-            .update(&self.db).await                // UPDATE in_order SET ... WHERE order_id = ?
-            .map(InOrder::from)
-            .map_err(crate::repository::map_db_err)
-    }
+    async fn update(&self, order: InOrder) -> RepositoryResult<InOrder> { // 定义异步函数 update
+        sea_in_order::ActiveModel::from(order) // 字段/参数 sea_in_order
+            .update(&self.db).await                // UPDATE in_order SET ... WHERE order_id = ?（调用方法 update）
+            .map(InOrder::from) // 映射转换值
+            .map_err(crate::repository::map_db_err) // 错误处理与转换
+    } // 结束代码块
 
     /// 在事务中更新入库单记录
     /// 与 update 逻辑相同，但使用事务连接执行
     /// 用于入库单与明细、库存等需要在同一事务中更新的场景
-    async fn update_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder> {
-        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap();
-        sea_in_order::ActiveModel::from(order)
+    async fn update_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder> { // 定义异步函数 update_in_txn
+        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap(); // 绑定变量 txn
+        sea_in_order::ActiveModel::from(order) // 字段/参数 sea_in_order
             .update(txn).await                     // 在事务内执行 UPDATE
-            .map(InOrder::from)
-            .map_err(crate::repository::map_db_err)
-    }
+            .map(InOrder::from) // 映射转换值
+            .map_err(crate::repository::map_db_err) // 错误处理与转换
+    } // 结束代码块
 
     /// 根据入库单ID删除记录（非事务版本）
     /// 先查询确认存在，再执行删除操作；若不存在则静默跳过
-    async fn delete_by_id(&self, order_id: &str) -> RepositoryResult<()> {
-        if let Some(o) = sea_in_order::Entity::find_by_id(order_id).one(&self.db).await.map_err(crate::repository::map_db_err)? {
+    async fn delete_by_id(&self, order_id: &str) -> RepositoryResult<()> { // 定义异步函数 delete_by_id
+        if let Some(o) = sea_in_order::Entity::find_by_id(order_id).one(&self.db).await.map_err(crate::repository::map_db_err)? { // 模式匹配条件分支
             // 找到记录，转换为 ActiveModel 后删除
-            let active: sea_in_order::ActiveModel = o.into();  // Model → ActiveModel
-            active.delete(&self.db).await.map_err(crate::repository::map_db_err)?;  // DELETE FROM in_order WHERE order_id = ?
-        }
+            let active: sea_in_order::ActiveModel = o.into();  // Model → ActiveModel（绑定变量 active）
+            active.delete(&self.db).await.map_err(crate::repository::map_db_err)?;  // DELETE FROM in_order WHERE order_id = ?（错误向上传播）
+        } // 结束代码块
         // 若未找到记录则不执行删除，直接返回 Ok(())
-        Ok(())
-    }
+        Ok(()) // 返回成功结果
+    } // 结束代码块
 
     /// 在事务中根据入库单ID删除记录
     /// 与 delete_by_id 逻辑相同，但使用事务连接执行
     /// 用于入库单与明细、库存等需要在同一事务中删除的场景
-    async fn delete_by_id_in_txn(&self, txn: &TransactionContext, order_id: &str) -> RepositoryResult<()> {
-        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap();
-        if let Some(o) = sea_in_order::Entity::find_by_id(order_id).one(txn).await.map_err(crate::repository::map_db_err)? {
-            let active: sea_in_order::ActiveModel = o.into();
+    async fn delete_by_id_in_txn(&self, txn: &TransactionContext, order_id: &str) -> RepositoryResult<()> { // 定义异步函数 delete_by_id_in_txn
+        let txn = txn.downcast_ref::<DatabaseTransaction>().unwrap(); // 绑定变量 txn
+        if let Some(o) = sea_in_order::Entity::find_by_id(order_id).one(txn).await.map_err(crate::repository::map_db_err)? { // 模式匹配条件分支
+            let active: sea_in_order::ActiveModel = o.into(); // 绑定变量 active
             active.delete(txn).await.map_err(crate::repository::map_db_err)?;  // 在事务内执行 DELETE
-        }
-        Ok(())
-    }
-}
+        } // 结束代码块
+        Ok(()) // 返回成功结果
+    } // 结束代码块
+} // 结束代码块

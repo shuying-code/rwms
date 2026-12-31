@@ -3,19 +3,19 @@
 // 支持事务内操作
 // ============================================
 
-use async_trait::async_trait;
-use super::{RepositoryResult, TransactionContext};
-use crate::aggregate::in_order::InOrder;
+use async_trait::async_trait; // 引入模块 async_trait::async_trait
+use super::{RepositoryResult, TransactionContext}; // 引入模块 super::
+use crate::aggregate::in_order::InOrder; // 引入模块 crate::aggregate::in_order::InOrder
 
 /// 入库单仓储 trait（Domain 层接口，Infrastructure 层实现）
-#[async_trait]
-#[allow(dead_code)]
-pub trait InOrderRepository: Send + Sync {
-    async fn find_by_id(&self, order_id: &str) -> RepositoryResult<Option<InOrder>>;
-    async fn list_paginated(&self, page: u64, page_size: u64) -> RepositoryResult<Vec<InOrder>>;
-    async fn create_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder>;
-    async fn update(&self, order: InOrder) -> RepositoryResult<InOrder>;
-    async fn update_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder>;
-    async fn delete_by_id(&self, order_id: &str) -> RepositoryResult<()>;
-    async fn delete_by_id_in_txn(&self, txn: &TransactionContext, order_id: &str) -> RepositoryResult<()>;
-}
+#[async_trait] // 启用异步特征支持
+#[allow(dead_code)] // 忽略指定编译警告
+pub trait InOrderRepository: Send + Sync { // 定义特征 InOrderRepository
+    async fn find_by_id(&self, order_id: &str) -> RepositoryResult<Option<InOrder>>; // 定义异步函数 find_by_id
+    async fn list_paginated(&self, page: u64, page_size: u64) -> RepositoryResult<Vec<InOrder>>; // 定义异步函数 list_paginated
+    async fn create_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder>; // 定义异步函数 create_in_txn
+    async fn update(&self, order: InOrder) -> RepositoryResult<InOrder>; // 定义异步函数 update
+    async fn update_in_txn(&self, txn: &TransactionContext, order: InOrder) -> RepositoryResult<InOrder>; // 定义异步函数 update_in_txn
+    async fn delete_by_id(&self, order_id: &str) -> RepositoryResult<()>; // 定义异步函数 delete_by_id
+    async fn delete_by_id_in_txn(&self, txn: &TransactionContext, order_id: &str) -> RepositoryResult<()>; // 定义异步函数 delete_by_id_in_txn
+} // 结束代码块

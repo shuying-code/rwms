@@ -1,12 +1,12 @@
-pub mod dto;
-pub mod error;
-pub mod jwt_utils;
-pub mod auth_service;
-pub mod category_service;
-pub mod customer_service;
-pub mod supplier_service;
-pub mod warehouse_service;
-pub mod material_service;
-pub mod stock_service;
-pub mod in_order_service;
-pub mod out_order_service;
+pub mod dto; // 声明子模块 dto
+pub mod error; // 声明子模块 error
+pub mod jwt_utils; // 声明子模块 jwt_utils
+pub mod auth_service; // 声明子模块 auth_service
+pub mod category_service; // 声明子模块 category_service
+pub mod customer_service; // 声明子模块 customer_service
+pub mod supplier_service; // 声明子模块 supplier_service
+pub mod warehouse_service; // 声明子模块 warehouse_service
+pub mod material_service; // 声明子模块 material_service
+pub mod stock_service; // 声明子模块 stock_service
+pub mod in_order_service; // 声明子模块 in_order_service
+pub mod out_order_service; // 声明子模块 out_order_service

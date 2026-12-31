@@ -1,180 +1,180 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WMS 库存管理系统 - 登录</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<html lang="zh-CN"> <!-- HTML 文档根元素 -->
+<head> <!-- 文档头部元数据 -->
+    <meta charset="UTF-8"> <!-- 页面元信息 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 页面元信息 -->
+    <title>WMS 库存管理系统 - 登录</title> <!-- 页面标题 -->
+    <style> <!-- 内联样式块 -->
+        * { /* 样式选择器规则 */
+            margin: 0; /* 设置样式属性 margin */
+            padding: 0; /* 设置样式属性 padding */
+            box-sizing: border-box; /* 设置样式属性 box-sizing */
+        } /* 结束样式规则 */
 
-        body {
-            font-family: 'Microsoft YaHei', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+        body { /* 样式选择器规则 */
+            font-family: 'Microsoft YaHei', Arial, sans-serif; /* 设置样式属性 font-family */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* 设置样式属性 background */
+            height: 100vh; /* 设置样式属性 height */
+            display: flex; /* 设置样式属性 display */
+            justify-content: center; /* 设置样式属性 justify-content */
+            align-items: center; /* 设置样式属性 align-items */
+        } /* 结束样式规则 */
 
-        .login-container {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            padding: 40px;
-            width: 400px;
-        }
+        .login-container { /* 样式选择器规则 */
+            background: white; /* 设置样式属性 background */
+            border-radius: 10px; /* 设置样式属性 border-radius */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); /* 设置样式属性 box-shadow */
+            padding: 40px; /* 设置样式属性 padding */
+            width: 400px; /* 设置样式属性 width */
+        } /* 结束样式规则 */
 
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+        .login-header { /* 样式选择器规则 */
+            text-align: center; /* 设置样式属性 text-align */
+            margin-bottom: 30px; /* 设置样式属性 margin-bottom */
+        } /* 结束样式规则 */
 
-        .login-header h1 {
-            color: #333;
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
+        .login-header h1 { /* 样式选择器规则 */
+            color: #333; /* 设置样式属性 color */
+            font-size: 28px; /* 设置样式属性 font-size */
+            margin-bottom: 10px; /* 设置样式属性 margin-bottom */
+        } /* 结束样式规则 */
 
-        .login-header p {
-            color: #666;
-            font-size: 14px;
-        }
+        .login-header p { /* 样式选择器规则 */
+            color: #666; /* 设置样式属性 color */
+            font-size: 14px; /* 设置样式属性 font-size */
+        } /* 结束样式规则 */
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+        .form-group { /* 样式选择器规则 */
+            margin-bottom: 20px; /* 设置样式属性 margin-bottom */
+        } /* 结束样式规则 */
 
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
+        .form-group label { /* 样式选择器规则 */
+            display: block; /* 设置样式属性 display */
+            margin-bottom: 8px; /* 设置样式属性 margin-bottom */
+            color: #333; /* 设置样式属性 color */
+            font-weight: 500; /* 设置样式属性 font-weight */
+        } /* 结束样式规则 */
 
-        .form-group input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
+        .form-group input { /* 样式选择器规则 */
+            width: 100%; /* 设置样式属性 width */
+            padding: 12px 15px; /* 设置样式属性 padding */
+            border: 1px solid #ddd; /* 设置样式属性 border */
+            border-radius: 5px; /* 设置样式属性 border-radius */
+            font-size: 14px; /* 设置样式属性 font-size */
+            transition: border-color 0.3s; /* 设置样式属性 transition */
+        } /* 结束样式规则 */
 
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
+        .form-group input:focus { /* 样式选择器规则 */
+            outline: none; /* 设置样式属性 outline */
+            border-color: #667eea; /* 设置样式属性 border-color */
+        } /* 结束样式规则 */
 
-        .login-btn {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
+        .login-btn { /* 样式选择器规则 */
+            width: 100%; /* 设置样式属性 width */
+            padding: 12px; /* 设置样式属性 padding */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* 设置样式属性 background */
+            color: white; /* 设置样式属性 color */
+            border: none; /* 设置样式属性 border */
+            border-radius: 5px; /* 设置样式属性 border-radius */
+            font-size: 16px; /* 设置样式属性 font-size */
+            cursor: pointer; /* 设置样式属性 cursor */
+            transition: transform 0.2s; /* 设置样式属性 transition */
+        } /* 结束样式规则 */
 
-        .login-btn:hover {
-            transform: translateY(-2px);
-        }
+        .login-btn:hover { /* 样式选择器规则 */
+            transform: translateY(-2px); /* 设置样式属性 transform */
+        } /* 结束样式规则 */
 
-        .login-btn:active {
-            transform: translateY(0);
-        }
+        .login-btn:active { /* 样式选择器规则 */
+            transform: translateY(0); /* 设置样式属性 transform */
+        } /* 结束样式规则 */
 
-        .error-message {
-            color: #f44336;
-            font-size: 14px;
-            margin-top: 10px;
-            text-align: center;
-            display: none;
-        }
+        .error-message { /* 样式选择器规则 */
+            color: #f44336; /* 设置样式属性 color */
+            font-size: 14px; /* 设置样式属性 font-size */
+            margin-top: 10px; /* 设置样式属性 margin-top */
+            text-align: center; /* 设置样式属性 text-align */
+            display: none; /* 设置样式属性 display */
+        } /* 结束样式规则 */
 
-        .success-message {
-            color: #4caf50;
-            font-size: 14px;
-            margin-top: 10px;
-            text-align: center;
-            display: none;
-        }
-    </style>
-</head>
-<body>
-    <div class="login-container">
-        <div class="login-header">
-            <h1>WMS 库存管理系统</h1>
-            <p>Warehouse Management System</p>
-        </div>
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="username">用户名</label>
-                <input type="text" id="username" name="username" placeholder="请输入用户名" required>
-            </div>
-            <div class="form-group">
-                <label for="password">密码</label>
-                <input type="password" id="password" name="password" placeholder="请输入密码" required>
-            </div>
-            <button type="submit" class="login-btn">登 录</button>
-            <div id="errorMessage" class="error-message"></div>
-            <div id="successMessage" class="success-message"></div>
-        </form>
-    </div>
+        .success-message { /* 样式选择器规则 */
+            color: #4caf50; /* 设置样式属性 color */
+            font-size: 14px; /* 设置样式属性 font-size */
+            margin-top: 10px; /* 设置样式属性 margin-top */
+            text-align: center; /* 设置样式属性 text-align */
+            display: none; /* 设置样式属性 display */
+        } /* 结束样式规则 */
+    </style> <!-- 闭合 style 标签 -->
+</head> <!-- 闭合 head 标签 -->
+<body> <!-- 页面主体内容 -->
+    <div class="login-container"> <!-- 布局容器 -->
+        <div class="login-header"> <!-- 布局容器 -->
+            <h1>WMS 库存管理系统</h1> <!-- 一级标题 -->
+            <p>Warehouse Management System</p> <!-- 段落文本 -->
+        </div> <!-- 闭合 div 标签 -->
+        <form id="loginForm"> <!-- 表单容器 -->
+            <div class="form-group"> <!-- 布局容器 -->
+                <label for="username">用户名</label> <!-- 表单标签 -->
+                <input type="text" id="username" name="username" placeholder="请输入用户名" required> <!-- 输入框控件 -->
+            </div> <!-- 闭合 div 标签 -->
+            <div class="form-group"> <!-- 布局容器 -->
+                <label for="password">密码</label> <!-- 表单标签 -->
+                <input type="password" id="password" name="password" placeholder="请输入密码" required> <!-- 输入框控件 -->
+            </div> <!-- 闭合 div 标签 -->
+            <button type="submit" class="login-btn">登 录</button> <!-- 操作按钮 -->
+            <div id="errorMessage" class="error-message"></div> <!-- 布局容器 -->
+            <div id="successMessage" class="success-message"></div> <!-- 布局容器 -->
+        </form> <!-- 闭合 form 标签 -->
+    </div> <!-- 闭合 div 标签 -->
 
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+    <script> <!-- 脚本块 -->
+        document.getElementById('loginForm').addEventListener('submit', async function(e) { // 执行语句
+            e.preventDefault(); // 执行语句
             
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            const errorMessage = document.getElementById('errorMessage');
-            const successMessage = document.getElementById('successMessage');
+            const username = document.getElementById('username').value; // 声明常量 username
+            const password = document.getElementById('password').value; // 声明常量 password
+            const errorMessage = document.getElementById('errorMessage'); // 声明常量 errorMessage
+            const successMessage = document.getElementById('successMessage'); // 声明常量 successMessage
             
-            errorMessage.style.display = 'none';
-            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none'; // 赋值 errorMessage.style.di...
+            successMessage.style.display = 'none'; // 赋值 successMessage.style....
             
-            try {
+            try { // 异常捕获块
                 // 使用新的 API 路径和 JSON 格式
-                const response = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ username, password })
-                });
+                const response = await fetch('/api/login', { // 声明常量 response
+                    method: 'POST', // 执行语句
+                    headers: { // 执行语句
+                        'Content-Type': 'application/json', // 执行语句
+                    }, // 结束代码块
+                    body: JSON.stringify({ username, password }) // 执行语句
+                }); // 结束代码块
                 
-                const result = await response.json();
+                const result = await response.json(); // 声明常量 result
                 
-                if (result.code === 200) {
-                    successMessage.textContent = '登录成功，正在跳转...';
-                    successMessage.style.display = 'block';
+                if (result.code === 200) { // 条件判断
+                    successMessage.textContent = '登录成功，正在跳转...'; // 赋值 successMessage.textCo...
+                    successMessage.style.display = 'block'; // 赋值 successMessage.style....
                     
                     // 保存 token 到 localStorage（注意字段名变化）
-                    localStorage.setItem('token', result.data.token);
-                    localStorage.setItem('userId', result.data.user_id);
-                    localStorage.setItem('user', result.data.real_name);
-                    localStorage.setItem('role', result.data.role);
+                    localStorage.setItem('token', result.data.token); // 执行语句
+                    localStorage.setItem('userId', result.data.user_id); // 执行语句
+                    localStorage.setItem('user', result.data.real_name); // 执行语句
+                    localStorage.setItem('role', result.data.role); // 执行语句
                     
                     // 跳转到首页
-                    setTimeout(() => {
-                        window.location.href = '/index.html';
-                    }, 1000);
-                } else {
-                    errorMessage.textContent = result.msg || '登录失败';
-                    errorMessage.style.display = 'block';
-                }
-            } catch (error) {
-                errorMessage.textContent = '网络错误，请稍后重试';
-                errorMessage.style.display = 'block';
-                console.error('登录错误:', error);
-            }
-        });
-    </script>
-</body>
-</html>
+                    setTimeout(() => { // 调用 setTimeout
+                        window.location.href = '/index.html'; // 赋值 window.location.href
+                    }, 1000); // 执行语句
+                } else { // 否则分支
+                    errorMessage.textContent = result.msg || '登录失败'; // 赋值 errorMessage.textContent
+                    errorMessage.style.display = 'block'; // 赋值 errorMessage.style.di...
+                } // 结束代码块
+            } catch (error) { // 捕获并处理异常
+                errorMessage.textContent = '网络错误，请稍后重试'; // 赋值 errorMessage.textContent
+                errorMessage.style.display = 'block'; // 赋值 errorMessage.style.di...
+                console.error('登录错误:', error); // 执行语句
+            } // 结束代码块
+        }); // 结束代码块
+    </script> <!-- 闭合 script 标签 -->
+</body> <!-- 闭合 body 标签 -->
+</html> <!-- 闭合 html 标签 -->

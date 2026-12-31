@@ -6,9 +6,7 @@ Un **système de gestion d'entrepôt (WMS) local, mono-binaire et sans base de d
 Il intègre **SQLite**, un frontend web complet (HTML/CSS/JS) et l'authentification JWT — **prêt à l'emploi, déployable en un seul binaire** — sous Windows / macOS / Linux.
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ Pages dans `static/` : `login.html` (connexion), `index.html` (accueil), `materi
 | Plateforme | État | Notes |
 |---|---|---|
 | Windows x64 | ✅ | Recommandé ; script d'installateur Inno Setup inclus |
-| macOS (Intel / Apple Silicon) | ✅ build CI | Binaire universel produit par `build.yml` |
+| macOS (Intel / Apple Silicon) | ✅ build CI | Binaire universel produit par `release.yml` |
 | Linux x64 | ✅ build CI | Répertoire de données par défaut `/wms` (volume montable) |
 
 ## Compilation
@@ -106,7 +104,7 @@ cargo build --release
 ## Artefacts précompilés / multiplateformes
 
 - **Releases** : <https://github.com/shuying-code/rwms/releases> (Windows / macOS universal / Linux x64).
-- **Matrice CI** : `.github/workflows/ci.yml` compile sur trois plateformes ; `build.yml` empaquette les artefacts et les joint à un Release lors du tag.
+- **Workflow de release unifié** : `.github/workflows/release.yml` (`Release Build`) compile les artefacts trois plateformes et l'image GHCR manuellement ou sur tag `vXX.XX.XX`, avec `SHA256SUMS.txt`.
 - **Image conteneur (GHCR)** :
 
 ```bash
@@ -170,16 +168,19 @@ Les fichiers de logs se trouvent dans le même répertoire que la base (`wms.log
 ## Structure du projet
 
 ```
-src/
-  main.rs                  entrée : charge la config, init logs/DB, monte les routes, démarre le serveur
-  state.rs                 état partagé de l'app (instances de services)
-  interfaces/              couche interfaces : routes / handlers / DTO
-  application/             couche application : services (auth/material/category/warehouse/supplier/customer/inbound/outbound/stock)
-  domain/                  couche domaine : aggregate / repository trait / domain_service
-  infrastructure/          infrastructure : implémentation SeaORM model & repository / config / schéma / JWT
-static/                    pages du frontend (HTML/CSS/JS)
-application.yml            configuration de l'app
-installer.iss / setup.iss  scripts d'installateur Inno Setup (Windows)
+crates/
+  rwms-domain/             couche domaine : agrégats, objets valeur, traits de dépôt, services domaine
+  rwms-application/        couche application : services de cas d'usage et DTO
+  rwms-infrastructure/     infrastructure : modèles/dépôts SeaORM, configuration et init BDD
+  rwms-interfaces/         couche interfaces : routes HTTP, contrôleurs, middleware JWT, AppState
+  rwms-server/             point d'entrée (main.rs) : assemblage et serveur HTTP Axum
+static/                    pages frontend (HTML/CSS/JS, 10 pages)
+docs/                      manuel utilisateur, guide feedback, index
+.github/workflows/         workflow de release unifié (release.yml)
+application.yml            configuration applicative
+Dockerfile                 build d'image conteneur
+installer.iss / setup.iss  scripts Inno Setup (Windows)
+build.ps1                  script local de packaging (Windows)
 ```
 
 ## Vérification
@@ -214,6 +215,9 @@ Un problème ou une suggestion ? Utilisez GitHub Issues : <https://github.com/sh
 
 ## Résumé des mises à jour
 
+- **Workspace parallèle 5 crates** : découpé en `rwms-domain`, `rwms-application`, `rwms-infrastructure`, `rwms-interfaces` et `rwms-server`.
+- **Workflow de release unifié** : `.github/workflows/release.yml` (`Release Build`) avec tags `vXX.XX.XX`, `SHA256SUMS.txt` et image GHCR.
+- **Commentaires en chinois ligne par ligne** : ajoutés aux sources Rust / HTML / PowerShell.
 - Première version publique : API backend WMS complète + frontend web intégré + authentification JWT.
 - Compilations multiplateformes (Windows / macOS / Linux) + image conteneur (GHCR).
 - Voir `CHANGELOG.md` et `DEPLOYMENT.md` pour plus de détails.

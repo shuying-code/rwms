@@ -6,9 +6,7 @@
 内嵌 **SQLite**，内置完整 Web 前端（HTML/CSS/JS）与 JWT 认证，**开箱即用、单二进制部署**，支持 Windows / macOS / Linux。
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ infrastructure (SeaORM Repo 实现 / 配置 / 数据库)
 | 平台 | 状态 | 说明 |
 |---|---|---|
 | Windows x64 | ✅ | 推荐；亦提供 Inno Setup 安装包脚本 |
-| macOS（Intel / Apple Silicon） | ✅ CI 构建 | 通用二进制由 `build.yml` 产出 |
+| macOS（Intel / Apple Silicon） | ✅ CI 构建 | 通用二进制由 `release.yml` 产出 |
 | Linux x64 | ✅ CI 构建 | 数据库目录默认 `/wms`（可用挂载卷） |
 
 ## 构建
@@ -106,7 +104,7 @@ cargo build --release
 ## 预编译 / 跨平台产物
 
 - **Releases**：<https://github.com/shuying-code/rwms/releases>（Windows / macOS universal / Linux x64）。
-- **CI 构建矩阵**：`.github/workflows/ci.yml` 三平台构建；`build.yml` 打包产物，打 tag 时自动附加到 Release。
+- **统一发布工作流**：`.github/workflows/release.yml`（`Release Build`）支持手动触发及 `vXX.XX.XX` 标签触发，并行构建 Windows / macOS universal / Linux x64 产物与 GHCR 镜像，自动生成 `SHA256SUMS.txt` 并附加到 Release。
 - **容器镜像（GHCR）**：
 
 ```bash
@@ -169,17 +167,22 @@ SQLite 文件 `wms.db` 的位置由代码按平台决定：
 
 ## 项目结构
 
+仓库已拆分为 **5-crate 并行 Cargo Workspace**（DDD 四层架构 + 独立启动入口）：
+
 ```
-src/
-  main.rs                  程序入口：加载配置、初始化日志/数据库、装配路由、启动服务
-  state.rs                 应用共享状态（各应用层服务实例）
-  interfaces/              接口层：routes / handlers / DTO
-  application/             应用层：各业务 Service（认证/物资/分类/仓库/供应商/客户/入库/出库/库存）
-  domain/                  领域层：aggregate / repository trait / domain_service
-  infrastructure/          基础设施层：SeaORM model & repository 实现 / 配置 / 建表 / JWT
-static/                    前端页面（HTML/CSS/JS）
+crates/
+  rwms-domain/             领域层：aggregate（值对象/实体/聚合）、repository trait、domain_service
+  rwms-application/        应用层：auth/material/category/warehouse/supplier/customer/in_order/out_order/stock 用例服务与 DTO
+  rwms-infrastructure/     基础设施层：SeaORM 实体与仓储实现、配置加载（app_config）、数据库初始化与迁移
+  rwms-interfaces/         接口层：HTTP 路由（routes）、控制器（controllers）、JWT 中间件、AppState
+  rwms-server/             启动入口（main.rs）：组合根装配、日志与数据库连接、启动 Axum HTTP 服务
+static/                    前端页面（HTML/CSS/JS，10 个页面）
+docs/                      操作手册、反馈指南与文档索引
+.github/workflows/         统一发布工作流（release.yml）
 application.yml            应用配置
+Dockerfile                 容器镜像构建
 installer.iss / setup.iss  Inno Setup 安装包脚本（Windows）
+build.ps1                  Windows 本地打包脚本
 ```
 
 ## 验收
@@ -214,8 +217,10 @@ installer.iss / setup.iss  Inno Setup 安装包脚本（Windows）
 
 ## 更新摘要
 
-- 首个公开版本：完整 WMS 后端 API + 内置 Web 前端 + JWT 认证。
-- 跨平台构建（Windows / macOS / Linux）+ 容器镜像（GHCR）。
+- **多 Crate 并行架构**：拆分为 `rwms-domain`、`rwms-application`、`rwms-infrastructure`、`rwms-interfaces`、`rwms-server` 5 个独立 Crate，编译并行度更高、DDD 边界更清晰。
+- **统一发布流程**：GitHub Actions 统一为单个 `.github/workflows/release.yml`（`Release Build`），自动递增 `vXX.XX.XX` 标签并生成 `SHA256SUMS.txt` 与 GHCR 镜像。
+- **源码逐行中文注释**：全部 Rust / HTML / PowerShell 源码均补充中文注释，方便阅读与二次开发。
+- **首个公开版本**：完整 WMS 后端 API + 内置 Web 前端 + JWT 认证 + 跨平台构建（Windows / macOS / Linux）。
 - 详见 `CHANGELOG.md` 与 `DEPLOYMENT.md`。
 
 ## 文档

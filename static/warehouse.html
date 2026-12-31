@@ -1,155 +1,155 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WMS - 仓库管理</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f5f7fa; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0 30px; height: 60px; display: flex; justify-content: space-between; align-items: center; }
-        .container { display: flex; min-height: calc(100vh - 60px); }
-        .sidebar { width: 220px; background: white; padding: 20px 0; }
-        .menu-item { padding: 15px 25px; cursor: pointer; color: #333; text-decoration: none; display: block; }
-        .menu-item:hover, .menu-item.active { background: #f0f2ff; color: #667eea; }
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .page-header { background: white; padding: 20px 30px; border-radius: 10px; margin-bottom: 20px; }
-        .toolbar { display: flex; gap: 10px; margin-top: 15px; }
-        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
-        .btn-primary { background: #667eea; color: white; }
-        .btn-success { background: #4caf50; color: white; }
-        .btn-warning { background: #ff9800; color: white; }
-        .btn-danger { background: #f44336; color: white; }
-        .data-table { background: white; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
-        thead { background: #f5f7fa; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; overflow-y: auto; }
-        .modal.show { display: flex; }
-        .modal-content { background: white; border-radius: 10px; padding: 30px; width: 500px; max-height: 90vh; overflow-y: auto; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
-        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>WMS 库存管理系统</h1>
-        <div><span id="userName">管理员</span> | <a href="#" onclick="logout()" style="color: white;">退出</a></div>
-    </div>
+<html lang="zh-CN"> <!-- HTML 文档根元素 -->
+<head> <!-- 文档头部元数据 -->
+    <meta charset="UTF-8"> <!-- 页面元信息 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 页面元信息 -->
+    <title>WMS - 仓库管理</title> <!-- 页面标题 -->
+    <style> <!-- 内联样式块 -->
+        * { margin: 0; padding: 0; box-sizing: border-box; } /* CSS 样式定义 */
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f5f7fa; } /* CSS 样式定义 */
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0 30px; height: 60px; display: flex; justify-content: space-between; align-items: center; } /* CSS 样式定义 */
+        .container { display: flex; min-height: calc(100vh - 60px); } /* CSS 样式定义 */
+        .sidebar { width: 220px; background: white; padding: 20px 0; } /* CSS 样式定义 */
+        .menu-item { padding: 15px 25px; cursor: pointer; color: #333; text-decoration: none; display: block; } /* CSS 样式定义 */
+        .menu-item:hover, .menu-item.active { background: #f0f2ff; color: #667eea; } /* CSS 样式定义 */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; } /* CSS 样式定义 */
+        .page-header { background: white; padding: 20px 30px; border-radius: 10px; margin-bottom: 20px; } /* CSS 样式定义 */
+        .toolbar { display: flex; gap: 10px; margin-top: 15px; } /* CSS 样式定义 */
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; } /* CSS 样式定义 */
+        .btn-primary { background: #667eea; color: white; } /* CSS 样式定义 */
+        .btn-success { background: #4caf50; color: white; } /* CSS 样式定义 */
+        .btn-warning { background: #ff9800; color: white; } /* CSS 样式定义 */
+        .btn-danger { background: #f44336; color: white; } /* CSS 样式定义 */
+        .data-table { background: white; border-radius: 10px; overflow: hidden; margin-bottom: 20px; } /* CSS 样式定义 */
+        table { width: 100%; border-collapse: collapse; } /* CSS 样式定义 */
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; } /* CSS 样式定义 */
+        thead { background: #f5f7fa; } /* CSS 样式定义 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; overflow-y: auto; } /* CSS 样式定义 */
+        .modal.show { display: flex; } /* CSS 样式定义 */
+        .modal-content { background: white; border-radius: 10px; padding: 30px; width: 500px; max-height: 90vh; overflow-y: auto; } /* CSS 样式定义 */
+        .form-group { margin-bottom: 15px; } /* CSS 样式定义 */
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; } /* CSS 样式定义 */
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; } /* CSS 样式定义 */
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; } /* CSS 样式定义 */
+    </style> <!-- 闭合 style 标签 -->
+</head> <!-- 闭合 head 标签 -->
+<body> <!-- 页面主体内容 -->
+    <div class="header"> <!-- 布局容器 -->
+        <h1>WMS 库存管理系统</h1> <!-- 一级标题 -->
+        <div><span id="userName">管理员</span> | <a href="#" onclick="logout()" style="color: white;">退出</a></div> <!-- 布局容器 -->
+    </div> <!-- 闭合 div 标签 -->
 
-    <div class="container">
-        <div class="sidebar">
-            <a href="/index.html" class="menu-item">📊 首页</a>
-            <a href="/warehouse.html" class="menu-item active">🏭 仓库管理</a>
-            <a href="/material.html" class="menu-item">📦 物资管理</a>
-            <a href="/category.html" class="menu-item">📑 物资分类</a>
-            <a href="/inorder.html" class="menu-item">📥 入库管理</a>
-            <a href="/outorder.html" class="menu-item">📤 出库管理</a>
-            <a href="/stock.html" class="menu-item">📈 库存管理</a>
-            <a href="/supplier.html" class="menu-item">🤝 供应商管理</a>
-            <a href="/customer.html" class="menu-item">👥 客户管理</a>
-        </div>
+    <div class="container"> <!-- 布局容器 -->
+        <div class="sidebar"> <!-- 布局容器 -->
+            <a href="/index.html" class="menu-item">📊 首页</a> <!-- 超链接 -->
+            <a href="/warehouse.html" class="menu-item active">🏭 仓库管理</a> <!-- 超链接 -->
+            <a href="/material.html" class="menu-item">📦 物资管理</a> <!-- 超链接 -->
+            <a href="/category.html" class="menu-item">📑 物资分类</a> <!-- 超链接 -->
+            <a href="/inorder.html" class="menu-item">📥 入库管理</a> <!-- 超链接 -->
+            <a href="/outorder.html" class="menu-item">📤 出库管理</a> <!-- 超链接 -->
+            <a href="/stock.html" class="menu-item">📈 库存管理</a> <!-- 超链接 -->
+            <a href="/supplier.html" class="menu-item">🤝 供应商管理</a> <!-- 超链接 -->
+            <a href="/customer.html" class="menu-item">👥 客户管理</a> <!-- 超链接 -->
+        </div> <!-- 闭合 div 标签 -->
 
-        <div class="main-content">
-            <div class="page-header">
-                <h2>仓库管理</h2>
-                <div class="toolbar">
-                    <button class="btn btn-primary" onclick="showAddModal()">+ 新增仓库</button>
-                    <button class="btn btn-success" onclick="loadWarehouses()">🔄 刷新</button>
-                </div>
-            </div>
+        <div class="main-content"> <!-- 布局容器 -->
+            <div class="page-header"> <!-- 布局容器 -->
+                <h2>仓库管理</h2> <!-- 二级标题 -->
+                <div class="toolbar"> <!-- 布局容器 -->
+                    <button class="btn btn-primary" onclick="showAddModal()">+ 新增仓库</button> <!-- 操作按钮 -->
+                    <button class="btn btn-success" onclick="loadWarehouses()">🔄 刷新</button> <!-- 操作按钮 -->
+                </div> <!-- 闭合 div 标签 -->
+            </div> <!-- 闭合 div 标签 -->
 
-            <div class="data-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>仓库编号</th>
-                            <th>仓库代号</th>
-                            <th>仓库经理</th>
-                            <th>最大空间</th>
-                            <th>剩余空间</th>
-                            <th>使用率</th>
-                            <th>创建时间</th>
-                            <th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="warehouseTableBody">
-                        <tr><td colspan="8" style="text-align: center;">加载中...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+            <div class="data-table"> <!-- 布局容器 -->
+                <table> <!-- 数据表格 -->
+                    <thead> <!-- 表格表头 -->
+                        <tr> <!-- 表格行 -->
+                            <th>仓库编号</th> <!-- 表头单元格 -->
+                            <th>仓库代号</th> <!-- 表头单元格 -->
+                            <th>仓库经理</th> <!-- 表头单元格 -->
+                            <th>最大空间</th> <!-- 表头单元格 -->
+                            <th>剩余空间</th> <!-- 表头单元格 -->
+                            <th>使用率</th> <!-- 表头单元格 -->
+                            <th>创建时间</th> <!-- 表头单元格 -->
+                            <th>操作</th> <!-- 表头单元格 -->
+                        </tr> <!-- 闭合 tr 标签 -->
+                    </thead> <!-- 闭合 thead 标签 -->
+                    <tbody id="warehouseTableBody"> <!-- 表格主体 -->
+                        <tr><td colspan="8" style="text-align: center;">加载中...</td></tr> <!-- 表格行 -->
+                    </tbody> <!-- 闭合 tbody 标签 -->
+                </table> <!-- 闭合 table 标签 -->
+            </div> <!-- 闭合 div 标签 -->
+        </div> <!-- 闭合 div 标签 -->
+    </div> <!-- 闭合 div 标签 -->
 
-    <div id="warehouseModal" class="modal">
-        <div class="modal-content">
-            <h3 id="modalTitle">新增仓库</h3>
-            <form id="warehouseForm">
-                <input type="hidden" id="warehouseId">
-                <div class="form-group">
-                    <label>仓库编号 *</label>
-                    <input type="text" id="warehouseCode" required placeholder="如: CK100001">
-                </div>
-                <div class="form-group">
-                    <label>仓库代号 *</label>
-                    <input type="text" id="warehouseName" required placeholder="如: A">
-                </div>
-                <div class="form-group">
-                    <label>仓库经理</label>
-                    <input type="text" id="manager" placeholder="请输入经理姓名">
-                </div>
-                <div class="form-group">
-                    <label>最大空间（件）*</label>
-                    <input type="number" id="maxSpace" required placeholder="请输入最大容量">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn" onclick="closeModal()" style="background: #999; color: white;">取消</button>
-                    <button type="submit" class="btn btn-primary">保存</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <div id="warehouseModal" class="modal"> <!-- 布局容器 -->
+        <div class="modal-content"> <!-- 布局容器 -->
+            <h3 id="modalTitle">新增仓库</h3> <!-- 三级标题 -->
+            <form id="warehouseForm"> <!-- 表单容器 -->
+                <input type="hidden" id="warehouseId"> <!-- 输入框控件 -->
+                <div class="form-group"> <!-- 布局容器 -->
+                    <label>仓库编号 *</label> <!-- 表单标签 -->
+                    <input type="text" id="warehouseCode" required placeholder="如: CK100001"> <!-- 输入框控件 -->
+                </div> <!-- 闭合 div 标签 -->
+                <div class="form-group"> <!-- 布局容器 -->
+                    <label>仓库代号 *</label> <!-- 表单标签 -->
+                    <input type="text" id="warehouseName" required placeholder="如: A"> <!-- 输入框控件 -->
+                </div> <!-- 闭合 div 标签 -->
+                <div class="form-group"> <!-- 布局容器 -->
+                    <label>仓库经理</label> <!-- 表单标签 -->
+                    <input type="text" id="manager" placeholder="请输入经理姓名"> <!-- 输入框控件 -->
+                </div> <!-- 闭合 div 标签 -->
+                <div class="form-group"> <!-- 布局容器 -->
+                    <label>最大空间（件）*</label> <!-- 表单标签 -->
+                    <input type="number" id="maxSpace" required placeholder="请输入最大容量"> <!-- 输入框控件 -->
+                </div> <!-- 闭合 div 标签 -->
+                <div class="modal-footer"> <!-- 布局容器 -->
+                    <button type="button" class="btn" onclick="closeModal()" style="background: #999; color: white;">取消</button> <!-- 操作按钮 -->
+                    <button type="submit" class="btn btn-primary">保存</button> <!-- 操作按钮 -->
+                </div> <!-- 闭合 div 标签 -->
+            </form> <!-- 闭合 form 标签 -->
+        </div> <!-- 闭合 div 标签 -->
+    </div> <!-- 闭合 div 标签 -->
 
-    <script>
-        window.addEventListener('load', function() {
-            if (!localStorage.getItem('token')) {
-                window.location.href = '/login.html';
-                return;
-            }
-            loadWarehouses();
-        });
+    <script> <!-- 脚本块 -->
+        window.addEventListener('load', function() { // 执行语句
+            if (!localStorage.getItem('token')) { // 条件判断
+                window.location.href = '/login.html'; // 赋值 window.location.href
+                return; // 返回结果
+            } // 结束代码块
+            loadWarehouses(); // 调用 loadWarehouses
+        }); // 结束代码块
 
-        async function loadWarehouses() {
-            try {
-                const token = localStorage.getItem('token');
-                const response = await fetch('/api/warehouses', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                const result = await response.json();
+        async function loadWarehouses() { // 定义函数 loadWarehouses
+            try { // 异常捕获块
+                const token = localStorage.getItem('token'); // 声明常量 token
+                const response = await fetch('/api/warehouses', { // 声明常量 response
+                    headers: { 'Authorization': `Bearer ${token}` } // 执行语句
+                }); // 结束代码块
+                const result = await response.json(); // 声明常量 result
                 
-                if (result.code === 200) {
-                    renderTable(result.data || []);
-                } else {
-                    alert(result.msg || '加载失败');
-                }
-            } catch (error) {
-                console.error('加载失败:', error);
-                alert('网络错误');
-            }
-        }
+                if (result.code === 200) { // 条件判断
+                    renderTable(result.data || []); // 调用 renderTable
+                } else { // 否则分支
+                    alert(result.msg || '加载失败'); // 调用 alert
+                } // 结束代码块
+            } catch (error) { // 捕获并处理异常
+                console.error('加载失败:', error); // 执行语句
+                alert('网络错误'); // 调用 alert
+            } // 结束代码块
+        } // 结束代码块
 
-        function renderTable(warehouses) {
-            const tbody = document.getElementById('warehouseTableBody');
+        function renderTable(warehouses) { // 定义函数 renderTable
+            const tbody = document.getElementById('warehouseTableBody'); // 声明常量 tbody
             
-            if (warehouses.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">暂无数据</td></tr>';
-                return;
-            }
+            if (warehouses.length === 0) { // 条件判断
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">暂无数据</td></tr>'; // 赋值 tbody.innerHTML
+                return; // 返回结果
+            } // 结束代码块
             
-            tbody.innerHTML = warehouses.map(w => {
-                const usageRate = w.max_space > 0 ? ((w.max_space - w.remain_space) / w.max_space * 100).toFixed(1) : 0;
+            tbody.innerHTML = warehouses.map(w => { // 赋值 tbody.innerHTML
+                const usageRate = w.max_space > 0 ? ((w.max_space - w.remain_space) / w.max_space * 100).toFixed(1) : 0; // 声明常量 usageRate
                 return `
                     <tr>
                         <td>${w.warehouse_id}</td>
@@ -164,100 +164,100 @@
                             <button onclick="deleteWarehouse('${w.warehouse_id}')" style="padding: 5px 10px; background: #f44336; color: white;">删除</button>
                         </td>
                     </tr>
-                `;
-            }).join('');
-        }
+                `; // 执行语句
+            }).join(''); // 执行语句
+        } // 结束代码块
 
-        function showAddModal() {
-            document.getElementById('modalTitle').textContent = '新增仓库';
-            document.getElementById('warehouseForm').reset();
-            document.getElementById('warehouseId').value = '';
-            document.getElementById('warehouseModal').classList.add('show');
-        }
+        function showAddModal() { // 定义函数 showAddModal
+            document.getElementById('modalTitle').textContent = '新增仓库'; // 赋值 document.getElementBy...
+            document.getElementById('warehouseForm').reset(); // 执行语句
+            document.getElementById('warehouseId').value = ''; // 赋值 document.getElementBy...
+            document.getElementById('warehouseModal').classList.add('show'); // 执行语句
+        } // 结束代码块
 
-        function editWarehouse(warehouse) {
-            document.getElementById('modalTitle').textContent = '编辑仓库';
-            document.getElementById('warehouseId').value = warehouse.warehouse_id;
-            document.getElementById('warehouseCode').value = warehouse.warehouse_id;
-            document.getElementById('warehouseName').value = warehouse.warehouse_code;
-            document.getElementById('manager').value = warehouse.manager || '';
-            document.getElementById('maxSpace').value = warehouse.max_space;
-            document.getElementById('warehouseModal').classList.add('show');
-        }
+        function editWarehouse(warehouse) { // 定义函数 editWarehouse
+            document.getElementById('modalTitle').textContent = '编辑仓库'; // 赋值 document.getElementBy...
+            document.getElementById('warehouseId').value = warehouse.warehouse_id; // 赋值 document.getElementBy...
+            document.getElementById('warehouseCode').value = warehouse.warehouse_id; // 赋值 document.getElementBy...
+            document.getElementById('warehouseName').value = warehouse.warehouse_code; // 赋值 document.getElementBy...
+            document.getElementById('manager').value = warehouse.manager || ''; // 赋值 document.getElementBy...
+            document.getElementById('maxSpace').value = warehouse.max_space; // 赋值 document.getElementBy...
+            document.getElementById('warehouseModal').classList.add('show'); // 执行语句
+        } // 结束代码块
 
-        function closeModal() {
-            document.getElementById('warehouseModal').classList.remove('show');
-        }
+        function closeModal() { // 定义函数 closeModal
+            document.getElementById('warehouseModal').classList.remove('show'); // 执行语句
+        } // 结束代码块
 
-        document.getElementById('warehouseForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        document.getElementById('warehouseForm').addEventListener('submit', async function(e) { // 执行语句
+            e.preventDefault(); // 执行语句
             
-            const warehouseId = document.getElementById('warehouseId').value;
-            const data = {
-                warehouse_id: warehouseId || document.getElementById('warehouseCode').value,
-                warehouse_code: document.getElementById('warehouseName').value,
-                manager: document.getElementById('manager').value,
-                max_space: parseInt(document.getElementById('maxSpace').value),
-                remain_space: parseInt(document.getElementById('maxSpace').value)
-            };
+            const warehouseId = document.getElementById('warehouseId').value; // 声明常量 warehouseId
+            const data = { // 声明常量 data
+                warehouse_id: warehouseId || document.getElementById('warehouseCode').value, // 执行语句
+                warehouse_code: document.getElementById('warehouseName').value, // 执行语句
+                manager: document.getElementById('manager').value, // 执行语句
+                max_space: parseInt(document.getElementById('maxSpace').value), // 执行语句
+                remain_space: parseInt(document.getElementById('maxSpace').value) // 执行语句
+            }; // 结束代码块
             
-            try {
-                const token = localStorage.getItem('token');
-                const url = warehouseId ? '/api/warehouses/update' : '/api/warehouses';
+            try { // 异常捕获块
+                const token = localStorage.getItem('token'); // 声明常量 token
+                const url = warehouseId ? '/api/warehouses/update' : '/api/warehouses'; // 声明常量 url
                 
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(data)
-                });
+                const response = await fetch(url, { // 声明常量 response
+                    method: 'POST', // 执行语句
+                    headers: { // 执行语句
+                        'Authorization': `Bearer ${token}`, // 执行语句
+                        'Content-Type': 'application/json' // 执行语句
+                    }, // 结束代码块
+                    body: JSON.stringify(data) // 执行语句
+                }); // 结束代码块
                 
-                const result = await response.json();
+                const result = await response.json(); // 声明常量 result
                 
-                if (result.code === 200) {
-                    alert('保存成功');
-                    closeModal();
-                    loadWarehouses();
-                } else {
-                    alert(result.msg || '保存失败');
-                }
-            } catch (error) {
-                console.error('保存失败:', error);
-                alert('网络错误');
-            }
-        });
+                if (result.code === 200) { // 条件判断
+                    alert('保存成功'); // 调用 alert
+                    closeModal(); // 调用 closeModal
+                    loadWarehouses(); // 调用 loadWarehouses
+                } else { // 否则分支
+                    alert(result.msg || '保存失败'); // 调用 alert
+                } // 结束代码块
+            } catch (error) { // 捕获并处理异常
+                console.error('保存失败:', error); // 执行语句
+                alert('网络错误'); // 调用 alert
+            } // 结束代码块
+        }); // 结束代码块
 
-        async function deleteWarehouse(warehouseId) {
-            if (!confirm('确定要删除该仓库吗？')) return;
+        async function deleteWarehouse(warehouseId) { // 定义函数 deleteWarehouse
+            if (!confirm('确定要删除该仓库吗？')) return; // 条件判断
             
-            try {
-                const token = localStorage.getItem('token');
-                const response = await fetch(`/api/warehouses/${warehouseId}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                const result = await response.json();
+            try { // 异常捕获块
+                const token = localStorage.getItem('token'); // 声明常量 token
+                const response = await fetch(`/api/warehouses/${warehouseId}`, { // 声明常量 response
+                    method: 'DELETE', // 执行语句
+                    headers: { 'Authorization': `Bearer ${token}` } // 执行语句
+                }); // 结束代码块
+                const result = await response.json(); // 声明常量 result
                 
-                if (result.code === 200) {
-                    alert('删除成功');
-                    loadWarehouses();
-                } else {
-                    alert(result.msg || '删除失败');
-                }
-            } catch (error) {
-                console.error('删除失败:', error);
-                alert('网络错误');
-            }
-        }
+                if (result.code === 200) { // 条件判断
+                    alert('删除成功'); // 调用 alert
+                    loadWarehouses(); // 调用 loadWarehouses
+                } else { // 否则分支
+                    alert(result.msg || '删除失败'); // 调用 alert
+                } // 结束代码块
+            } catch (error) { // 捕获并处理异常
+                console.error('删除失败:', error); // 执行语句
+                alert('网络错误'); // 调用 alert
+            } // 结束代码块
+        } // 结束代码块
 
-        async function logout() {
-            if (confirm('确定要退出登录吗？')) {
-                localStorage.clear();
-                window.location.href = '/login.html';
-            }
-        }
-    </script>
-</body>
-</html>
+        async function logout() { // 定义函数 logout
+            if (confirm('确定要退出登录吗？')) { // 条件判断
+                localStorage.clear(); // 执行语句
+                window.location.href = '/login.html'; // 赋值 window.location.href
+            } // 结束代码块
+        } // 结束代码块
+    </script> <!-- 闭合 script 标签 -->
+</body> <!-- 闭合 body 标签 -->
+</html> <!-- 闭合 html 标签 -->

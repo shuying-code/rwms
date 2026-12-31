@@ -3,7 +3,7 @@
 // 业务编排、事务管理、领域实体-DTO 转换
 // ============================================
 
-pub mod error;
+pub mod error; // 声明子模块 error
 pub mod auth_service;           // 认证应用服务（登录/登出/JWT）
 pub mod category_service;      // 物资分类应用服务（CRUD）
 pub mod customer_service;      // 客户应用服务（CRUD）

@@ -6,9 +6,7 @@ Ein **lokales Lagerverwaltungssystem (WMS) als einzelne Binärdatei ohne externe
 Es enthält **SQLite**, ein vollständiges Web-Frontend (HTML/CSS/JS) und JWT-Authentifizierung — **sofort einsatzbereit, als ein einziges Binary bereitstellbar** — unter Windows / macOS / Linux.
 
 <p>
-  <img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg">
-  <img alt="build" src="https://github.com/shuying-code/rwms/actions/workflows/build.yml/badge.svg">
-  <img alt="Docker" src="https://github.com/shuying-code/rwms/actions/workflows/docker.yml/badge.svg">
+  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
   <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
@@ -79,7 +77,7 @@ Seiten in `static/`: `login.html` (Anmeldung), `index.html` (Start), `material.h
 | Plattform | Status | Hinweis |
 |---|---|---|
 | Windows x64 | ✅ | Empfohlen; Inno-Setup-Installer-Skript enthalten |
-| macOS (Intel / Apple Silicon) | ✅ CI-Build | Universal-Binary via `build.yml` |
+| macOS (Intel / Apple Silicon) | ✅ CI-Build | Universal-Binary via `release.yml` |
 | Linux x64 | ✅ CI-Build | Standard-Datenverzeichnis `/wms` (mountbares Volume) |
 
 ## Build
@@ -106,7 +104,7 @@ cargo build --release
 ## Vorgefertigte / plattformübergreifende Artefakte
 
 - **Releases**: <https://github.com/shuying-code/rwms/releases> (Windows / macOS universal / Linux x64).
-- **CI-Matrix**: `.github/workflows/ci.yml` baut auf drei Plattformen; `build.yml` packt Artefakte und hängt sie bei einem Tag an ein Release.
+- **Vereinheitlichter Release-Workflow**: `.github/workflows/release.yml` (`Release Build`) baut Artefakte für drei Plattformen und GHCR-Images manuell oder per Tag `vXX.XX.XX` inkl. `SHA256SUMS.txt`.
 - **Container-Image (GHCR)**:
 
 ```bash
@@ -170,16 +168,19 @@ Logdateien liegen im selben Verzeichnis wie die Datenbank (`wms.log`, tägliche 
 ## Projektstruktur
 
 ```
-src/
-  main.rs                  Einstieg: Konfiguration laden, Logging/DB initialisieren, Routen verdrahten, Server starten
-  state.rs                 gemeinsamer App-Status (Service-Instanzen)
-  interfaces/              Interface-Schicht: routes / handlers / DTO
-  application/             Anwendungsschicht: Services (auth/material/category/warehouse/supplier/customer/inbound/outbound/stock)
-  domain/                  Domänenschicht: aggregate / repository trait / domain_service
-  infrastructure/          Infrastruktur: SeaORM model & repository-Implementierung / Konfiguration / Schema / JWT
-static/                    Frontend-Seiten (HTML/CSS/JS)
+crates/
+  rwms-domain/             Domänenschicht: Aggregate, Value Objects, Repository-Traits, Domain Services
+  rwms-application/        Anwendungsschicht: Use-Case-Services und DTOs
+  rwms-infrastructure/     Infrastruktur: SeaORM-Modelle/Repositories, Konfiguration, DB-Init
+  rwms-interfaces/         Schnittstellenschicht: HTTP-Routen, Controller, JWT-Middleware, AppState
+  rwms-server/             Einstiegspunkt (main.rs): Composition Root und Axum-HTTP-Server
+static/                    Frontend-Seiten (HTML/CSS/JS, 10 Seiten)
+docs/                      Benutzerhandbuch, Feedback-Leitfaden, Doku-Index
+.github/workflows/         vereinheitlichter Release-Workflow (release.yml)
 application.yml            App-Konfiguration
-installer.iss / setup.iss  Inno-Setup-Installer-Skripte (Windows)
+Dockerfile                 Container-Image-Build
+installer.iss / setup.iss  Inno-Setup-Skripte (Windows)
+build.ps1                  lokales Packaging-Skript (Windows)
 ```
 
 ## Verifikation
@@ -214,6 +215,9 @@ Problem oder Vorschlag? Nutze GitHub Issues: <https://github.com/shuying-code/rw
 
 ## Änderungsübersicht
 
+- **Paralleler 5-Crate-Workspace**: aufgeteilt in `rwms-domain`, `rwms-application`, `rwms-infrastructure`, `rwms-interfaces` und `rwms-server`.
+- **Vereinheitlichter Release-Workflow**: `.github/workflows/release.yml` (`Release Build`) mit `vXX.XX.XX`-Tags, `SHA256SUMS.txt` und GHCR-Image.
+- **Chinesische Zeilenkommentare**: für Rust / HTML / PowerShell ergänzt.
 - Erste öffentliche Version: vollständige WMS-Backend-API + integriertes Web-Frontend + JWT-Authentifizierung.
 - Plattformübergreifende Builds (Windows / macOS / Linux) + Container-Image (GHCR).
 - Details siehe `CHANGELOG.md` und `DEPLOYMENT.md`.
