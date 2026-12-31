@@ -1,0 +1,14 @@
+[package]
+name = "rwms-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RWMS domain layer: aggregates, value objects, domain services, repository traits"
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

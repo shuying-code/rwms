@@ -1843,25 +1843,75 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 name = "rwms"
 version = "0.1.0"
 dependencies = [
- "async-trait",
  "axum",
- "axum-extra",
- "chrono",
- "dotenvy",
- "jsonwebtoken",
- "rust_decimal",
+ "rwms-application",
+ "rwms-domain",
+ "rwms-infrastructure",
+ "rwms-interfaces",
  "sea-orm",
- "serde",
- "serde_json",
- "serde_yaml",
- "thiserror 1.0.69",
  "tokio",
- "tower 0.4.13",
  "tower-http",
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "rwms-application"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "jsonwebtoken",
+ "rust_decimal",
+ "rwms-domain",
+ "serde",
+ "serde_json",
+ "tracing",
  "uuid",
+]
+
+[[package]]
+name = "rwms-domain"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "rust_decimal",
+ "serde",
+ "thiserror 1.0.69",
+ "uuid",
+]
+
+[[package]]
+name = "rwms-infrastructure"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "dotenvy",
+ "rust_decimal",
+ "rwms-domain",
+ "sea-orm",
+ "serde",
+ "serde_yaml",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "rwms-interfaces"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "axum-extra",
+ "rwms-application",
+ "rwms-domain",
+ "serde",
+ "serde_json",
+ "tower 0.4.13",
+ "tower-http",
+ "tracing",
 ]
 
 [[package]]
@@ -2620,7 +2670,6 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",

@@ -1,0 +1,28 @@
+[package]
+name = "rwms"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust Warehouse Management System (Axum + SeaORM + SQLite) - single binary, embedded DB"
+readme = "../../README.md"
+repository.workspace = true
+homepage.workspace = true
+keywords = ["wms", "warehouse", "axum", "sea-orm", "sqlite"]
+categories = ["web-programming::http-server", "database"]
+
+[[bin]]
+name = "rwms"
+path = "src/main.rs"
+
+[dependencies]
+rwms-domain = { path = "../rwms-domain" }
+rwms-application = { path = "../rwms-application" }
+rwms-interfaces = { path = "../rwms-interfaces" }
+rwms-infrastructure = { path = "../rwms-infrastructure" }
+axum.workspace = true
+sea-orm.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true

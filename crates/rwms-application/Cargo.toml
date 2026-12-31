@@ -1,0 +1,16 @@
+[package]
+name = "rwms-application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RWMS application layer: use-case services, DTOs, JWT utilities"
+
+[dependencies]
+rwms-domain = { path = "../rwms-domain" }
+chrono.workspace = true
+jsonwebtoken.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+uuid.workspace = true

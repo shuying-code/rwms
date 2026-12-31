@@ -1,0 +1,17 @@
+[package]
+name = "rwms-interfaces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RWMS HTTP interfaces layer: Axum handlers, middleware, router, AppState"
+
+[dependencies]
+rwms-domain = { path = "../rwms-domain" }
+rwms-application = { path = "../rwms-application" }
+axum.workspace = true
+axum-extra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
