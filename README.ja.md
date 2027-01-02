@@ -42,6 +42,21 @@
 
 ---
 
+<details>
+  <summary><kbd>📑 目次</kbd></summary>
+  <ul>
+  <li><a href="#highlights">主な特徴</a></li>
+  <li><a href="#architecture">アーキテクチャ</a></li>
+  <li><a href="#quick-start">クイックスタート</a></li>
+  <li><a href="#config-api">設定と API</a></li>
+  <li><a href="#faq">FAQ</a></li>
+  <li><a href="#community">フィードバック</a></li>
+  <li><a href="#contributors-trends">コントリビューターとトレンド</a></li>
+  </ul>
+</details>
+
+---
+
 > [!TIP]
 > **ローカルファースト · 外部ミドルウェア不要**  
 > データはローカルの SQLite（`wms.db`）に保存されます。MySQL / PostgreSQL のインストールやクラウドアカウントは不要で、初回起動時にテーブル作成とマイグレーションを自動実行します。
@@ -215,6 +230,30 @@ SQLite データベース `wms.db` と日次ローテーションログ `wms.log
 - 📖 [ユーザー操作マニュアル（中国語）](docs/用户操作手册.md) · [デプロイガイド](DEPLOYMENT.md) · [フィードバックガイド](docs/FEEDBACK.md) · [ドキュメント索引](docs/README.md)
 - 🐛 [Issue を作成](https://github.com/shuying-code/rwms/issues/new/choose)（メンテナが通常週 1 回まとめて確認します）
 - 📜 [変更履歴](CHANGELOG.md) · 🤝 [コントリビューションガイド](CONTRIBUTING.md) · 🔐 [セキュリティポリシー](SECURITY.md) · ⚖️ [行動規範](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
+
+---
+
+<a id="contributors-trends"></a>
+
+## 👥 コントリビューターとトレンド
+
+<a href="https://github.com/shuying-code/rwms/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=shuying-code/rwms" alt="Contributors" />
+</a>
+
+<br /><br />
+
+<details>
+  <summary><kbd>📈 Star History</kbd></summary>
+  <br />
+  <a href="https://star-history.com/#shuying-code/rwms&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" width="100%" />
+    </picture>
+  </a>
+</details>
 
 <div align="center">
   <br />

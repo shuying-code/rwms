@@ -42,6 +42,21 @@
 
 ---
 
+<details>
+  <summary><kbd>📑 Содержание</kbd></summary>
+  <ul>
+  <li><a href="#highlights">Преимущества</a></li>
+  <li><a href="#architecture">Архитектура</a></li>
+  <li><a href="#quick-start">Быстрый старт</a></li>
+  <li><a href="#config-api">Конфигурация и API</a></li>
+  <li><a href="#faq">FAQ</a></li>
+  <li><a href="#community">Обратная связь</a></li>
+  <li><a href="#contributors-trends">Участники и динамика</a></li>
+  </ul>
+</details>
+
+---
+
 > [!TIP]
 > **Local-first · Без внешних сервисов**  
 > Данные хранятся локально в SQLite (`wms.db`). Не требуется установка MySQL / PostgreSQL или облачная учётная запись — при первом запуске таблицы и миграции создаются автоматически.
@@ -215,6 +230,30 @@ rwms
 - 📖 [Руководство пользователя (китайский)](docs/用户操作手册.md) · [Развёртывание](DEPLOYMENT.md) · [Обратная связь](docs/FEEDBACK.md) · [Индекс документации](docs/README.md)
 - 🐛 [Создать Issue](https://github.com/shuying-code/rwms/issues/new/choose) (мейнтейнеры обычно обрабатывают обращения раз в неделю)
 - 📜 [Журнал изменений](CHANGELOG.md) · 🤝 [Вклад в проект](CONTRIBUTING.md) · 🔐 [Политика безопасности](SECURITY.md) · ⚖️ [Кодекс поведения](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
+
+---
+
+<a id="contributors-trends"></a>
+
+## 👥 Участники и динамика
+
+<a href="https://github.com/shuying-code/rwms/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=shuying-code/rwms" alt="Contributors" />
+</a>
+
+<br /><br />
+
+<details>
+  <summary><kbd>📈 Star History</kbd></summary>
+  <br />
+  <a href="https://star-history.com/#shuying-code/rwms&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" width="100%" />
+    </picture>
+  </a>
+</details>
 
 <div align="center">
   <br />

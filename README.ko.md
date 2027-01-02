@@ -42,6 +42,21 @@
 
 ---
 
+<details>
+  <summary><kbd>📑 목차</kbd></summary>
+  <ul>
+  <li><a href="#highlights">핵심 특징</a></li>
+  <li><a href="#architecture">아키텍처</a></li>
+  <li><a href="#quick-start">빠른 시작</a></li>
+  <li><a href="#config-api">설정 및 API</a></li>
+  <li><a href="#faq">FAQ</a></li>
+  <li><a href="#community">피드백</a></li>
+  <li><a href="#contributors-trends">기여자 및 트렌드</a></li>
+  </ul>
+</details>
+
+---
+
 > [!TIP]
 > **로컬 우선 · 외부 미들웨어 제로**  
 > 데이터는 로컬 SQLite(`wms.db`)에 저장됩니다. MySQL / PostgreSQL 설치나 클라우드 계정이 필요 없으며, 최초 실행 시 테이블 생성과 마이그레이션이 자동으로 수행됩니다.
@@ -215,6 +230,30 @@ SQLite 데이터베이스 `wms.db` 및 일별 롤링 로그 `wms.log` 위치: Wi
 - 📖 [사용자 매뉴얼 (중국어)](docs/用户操作手册.md) · [배포 가이드](DEPLOYMENT.md) · [피드백 가이드](docs/FEEDBACK.md) · [문서 색인](docs/README.md)
 - 🐛 [Issue 제출](https://github.com/shuying-code/rwms/issues/new/choose) (메인테이너가 보통 주 1회 집중 처리합니다)
 - 📜 [변경 로그](CHANGELOG.md) · 🤝 [기여 가이드](CONTRIBUTING.md) · 🔐 [보안 정책](SECURITY.md) · ⚖️ [행동 강령](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
+
+---
+
+<a id="contributors-trends"></a>
+
+## 👥 기여자 및 트렌드
+
+<a href="https://github.com/shuying-code/rwms/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=shuying-code/rwms" alt="Contributors" />
+</a>
+
+<br /><br />
+
+<details>
+  <summary><kbd>📈 Star History</kbd></summary>
+  <br />
+  <a href="https://star-history.com/#shuying-code/rwms&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" width="100%" />
+    </picture>
+  </a>
+</details>
 
 <div align="center">
   <br />

@@ -42,6 +42,21 @@
 
 ---
 
+<details>
+  <summary><kbd>📑 目錄導覽</kbd></summary>
+  <ul>
+  <li><a href="#highlights">核心亮點</a></li>
+  <li><a href="#architecture">架構設計</a></li>
+  <li><a href="#quick-start">快速開始</a></li>
+  <li><a href="#config-api">設定與 API</a></li>
+  <li><a href="#faq">FAQ</a></li>
+  <li><a href="#community">意見回饋</a></li>
+  <li><a href="#contributors-trends">貢獻者與趨勢</a></li>
+  </ul>
+</details>
+
+---
+
 > [!TIP]
 > **本地優先 · 零外部中介軟體**  
 > 資料儲存於本機 SQLite（`wms.db`），無需安裝 MySQL / PostgreSQL，無需雲端帳號，首次啟動自動建表與遷移。
@@ -215,6 +230,30 @@ SQLite 資料庫 `wms.db` 與按日輪替日誌 `wms.log` 位置：Windows `C:\P
 - 📖 [使用者操作手冊（簡體中文）](docs/用户操作手册.md) · [部署說明](DEPLOYMENT.md) · [回饋指南](docs/FEEDBACK.md) · [文件索引](docs/README.md)
 - 🐛 [提交 Issue](https://github.com/shuying-code/rwms/issues/new/choose)（維護者通常每週集中處理一次）
 - 📜 [更新日誌](CHANGELOG.md) · 🤝 [貢獻指南](CONTRIBUTING.md) · 🔐 [安全政策](SECURITY.md) · ⚖️ [行為準則](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
+
+---
+
+<a id="contributors-trends"></a>
+
+## 👥 貢獻者與趨勢
+
+<a href="https://github.com/shuying-code/rwms/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=shuying-code/rwms" alt="Contributors" />
+</a>
+
+<br /><br />
+
+<details>
+  <summary><kbd>📈 Star History</kbd></summary>
+  <br />
+  <a href="https://star-history.com/#shuying-code/rwms&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" width="100%" />
+    </picture>
+  </a>
+</details>
 
 <div align="center">
   <br />

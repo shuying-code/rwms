@@ -42,6 +42,21 @@
 
 ---
 
+<details>
+  <summary><kbd>📑 Tabla de contenidos</kbd></summary>
+  <ul>
+  <li><a href="#highlights">Características</a></li>
+  <li><a href="#architecture">Arquitectura</a></li>
+  <li><a href="#quick-start">Inicio rápido</a></li>
+  <li><a href="#config-api">Configuración y API</a></li>
+  <li><a href="#faq">FAQ</a></li>
+  <li><a href="#community">Comentarios</a></li>
+  <li><a href="#contributors-trends">Colaboradores y tendencias</a></li>
+  </ul>
+</details>
+
+---
+
 > [!TIP]
 > **Local-first · Sin middleware externo**  
 > Los datos se almacenan localmente en SQLite (`wms.db`). No requiere instalar MySQL / PostgreSQL ni crear cuentas en la nube; las tablas y migraciones se crean automáticamente en el primer inicio.
@@ -215,6 +230,30 @@ Inicia con `PORT=9090` o modifica `server.port` en `application.yml`. Los datos 
 - 📖 [Manual de usuario (chino)](docs/用户操作手册.md) · [Guía de despliegue](DEPLOYMENT.md) · [Guía de comentarios](docs/FEEDBACK.md) · [Índice de documentación](docs/README.md)
 - 🐛 [Enviar un Issue](https://github.com/shuying-code/rwms/issues/new/choose) (los mantenedores suelen revisarlos una vez por semana)
 - 📜 [Registro de cambios](CHANGELOG.md) · 🤝 [Contribuir](CONTRIBUTING.md) · 🔐 [Política de seguridad](SECURITY.md) · ⚖️ [Código de conducta](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
+
+---
+
+<a id="contributors-trends"></a>
+
+## 👥 Colaboradores y tendencias
+
+<a href="https://github.com/shuying-code/rwms/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=shuying-code/rwms" alt="Contributors" />
+</a>
+
+<br /><br />
+
+<details>
+  <summary><kbd>📈 Star History</kbd></summary>
+  <br />
+  <a href="https://star-history.com/#shuying-code/rwms&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=shuying-code/rwms&type=Date" width="100%" />
+    </picture>
+  </a>
+</details>
 
 <div align="center">
   <br />
