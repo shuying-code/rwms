@@ -30,7 +30,7 @@ dotenvy = "0.15"
 chrono = { version = "0.4", features = ["serde", "clock"] }
 rust_decimal = { version = "1.33", features = ["serde"] }
 uuid = { version = "1.6", features = ["v4", "serde"] }
-jsonwebtoken = "9.2"
+jsonwebtoken = "12.0"
 async-trait = "0.1"
 thiserror = "1.0"
 tracing = "0.1"
