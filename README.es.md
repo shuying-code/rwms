@@ -1,98 +1,105 @@
-<p align="center">🌐 <b>Idioma</b>：<a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt-BR.md">Português</a></p>
+<a id="readme-top"></a>
 
-# rwms (Sistema de Gestión de Almacenes en Rust)
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg" />
+    <img alt="RWMS" src="assets/banner-dark.svg" width="100%" />
+  </picture>
 
-Un **sistema de gestión de almacenes (WMS) local, de un solo binario y sin base de datos externa**, escrito en **Rust + Axum + SeaORM**.
-Incorpora **SQLite**, un frontend web completo (HTML/CSS/JS) y autenticación JWT — **listo para usar y desplegar como un único binario** — en Windows / macOS / Linux.
+  <h1>rwms · Sistema de Gestión de Almacenes en Rust</h1>
 
-<p>
-  <img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg">
-  <img alt="Rust" src="https://img.shields.io/badge/rust-1.85%2B-orange">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2f6fed">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Release" src="https://img.shields.io/github/v/release/shuying-code/rwms?display_name=tag">
-</p>
+  <p><b>Local-first · Binario único · Sistema de gestión de almacenes (WMS) sin bases de datos externas</b><br />
+  Construido con Rust + Axum + SeaORM + SQLite, con interfaz web de 10 páginas y autenticación JWT integradas, listo para usar.</p>
 
-> Local primero: los datos se almacenan en un archivo SQLite local — sin instalar MySQL/PostgreSQL ni cuenta en la nube; simplemente ejecútalo.
+  <p>🌐 <b>Language</b>: <a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt-BR.md">Português</a></p>
+
+  <p>
+    <a href="https://github.com/shuying-code/rwms/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/shuying-code/rwms/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://github.com/shuying-code/rwms/actions/workflows/release.yml"><img alt="Release Build" src="https://github.com/shuying-code/rwms/actions/workflows/release.yml/badge.svg"></a>
+    <a href="https://github.com/shuying-code/rwms/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/shuying-code/rwms?style=flat-square&display_name=tag&color=2f6fed"></a>
+    <img alt="Rust" src="https://img.shields.io/badge/Rust-1.85%2B-orange?style=flat-square&logo=rust&logoColor=white">
+    <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Docker-2f6fed?style=flat-square">
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square"></a>
+  </p>
+
+  <p>
+    <a href="#highlights"><b>Características</b></a> ·
+    <a href="#architecture"><b>Arquitectura</b></a> ·
+    <a href="#quick-start"><b>Inicio rápido</b></a> ·
+    <a href="#config-api"><b>Configuración y API</b></a> ·
+    <a href="#faq"><b>FAQ</b></a> ·
+    <a href="#community"><b>Comentarios</b></a>
+  </p>
+
+  <p>
+    <a href="https://github.com/shuying-code/rwms/releases/latest">📥 Descargar última versión</a> ·
+    <a href="https://github.com/shuying-code/rwms/issues/new/choose">🐛 Abrir un Issue</a> ·
+    <a href="DEPLOYMENT.md">📖 Guía de despliegue</a> ·
+    <a href="CHANGELOG.md">📜 Registro de cambios</a>
+  </p>
+</div>
 
 ---
 
-## Por qué rwms
-
-- **Un solo binario + SQLite integrado**: sin base de datos externa ni middleware — basta un exe de `cargo build --release`.
-- **Interfaz web completa**: inicio de sesión, panel, páginas de materiales / categorías / almacenes / proveedores / clientes / entradas / salidas / inventario listas para usar.
-- **Arquitectura DDD de 4 capas**: interfaces → aplicación → dominio ← infraestructura; límites claros, fácil de mantener y ampliar.
-- **Autenticación JWT + middleware**: rutas públicas y protegidas separadas, con validación de Bearer token.
+> [!TIP]
+> **Local-first · Sin middleware externo**  
+> Los datos se almacenan localmente en SQLite (`wms.db`). No requiere instalar MySQL / PostgreSQL ni crear cuentas en la nube; las tablas y migraciones se crean automáticamente en el primer inicio.
 
 ---
 
-## Funciones
+<a id="highlights"></a>
+## ✨ Características principales
 
-- **Autenticación**: `POST /api/login` para obtener un JWT; `POST /api/logout`; las API protegidas pasan por el middleware JWT.
-- **Materiales**: listar / detalle / crear / actualizar / eliminar (paginado).
-- **Categorías**: CRUD de categorías de materiales.
-- **Almacenes**: gestión de múltiples almacenes.
-- **Proveedores**: gestión de información de proveedores.
-- **Clientes**: gestión de información de clientes.
-- **Órdenes de entrada**: crear (con líneas), listar, detalle, auditar (aprobar/rechazar), eliminar, consultar líneas.
-- **Órdenes de salida**: crear (con líneas), listar, detalle, auditar (aprobar/rechazar), eliminar, consultar líneas.
-- **Consulta de inventario**: filtros por múltiples condiciones + paginación.
-- **Verificación de estado**: `GET /health` devuelve `{"status":"UP"}` para sondas de contenedor/K8s.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📦 Binario único + SQLite integrado</h3>
+      <p>Cero dependencias de bases de datos externas. Tras ejecutar <code>cargo build --release</code> basta un solo ejecutable; soporte multiplataforma para Windows / macOS / Linux e imágenes de contenedor en GHCR.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🖥️ Interfaz Web integrada de 10 páginas</h3>
+      <p><code>static/</code> incluye de fábrica inicio de sesión, panel principal, materiales, categorías, almacenes, proveedores, clientes, órdenes de entrada, órdenes de salida y consulta de inventario (HTML/CSS/JS nativos).</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧱 Arquitectura DDD de 4 capas y 5 crates</h3>
+      <p>Desacoplada mediante <code>Arc&lt;dyn *Repository&gt;</code>, manteniendo la línea Web (<code>axum</code>) y la línea ORM (<code>sea-orm</code>) sin dependencias cruzadas para compilación paralela de doble vía.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔐 Autenticación JWT + Health Probe</h3>
+      <p>Separación estricta entre rutas públicas y protegidas con verificación Bearer Token en middleware. Incluye <code>GET /health</code> para comprobaciones de estado en contenedores y K8s.</p>
+    </td>
+  </tr>
+</table>
 
-## Tecnologías y arquitectura
+---
 
-| Capa | Tecnología / Notas |
-|---|---|
-| Framework web | `axum 0.7` (rutas, extractores, middleware) |
-| Runtime asíncrono | `tokio 1` (full) |
-| ORM / base de datos | `sea-orm 0.12` + SQLite (`sqlx-sqlite`, totalmente local) |
-| Serialización | `serde` / `serde_json` |
-| Autenticación | `jsonwebtoken` (JWT) + `auth_middleware` |
-| Configuración | `application.yml` + `dotenvy` |
-| Registro | `tracing` / `tracing-subscriber` / `tracing-appender` (logs rotativos) |
-| Frontend | HTML5 + CSS3 + JavaScript nativos (`static/`, servido por `ServeDir`) |
-| Instalador | Inno Setup (Windows, opcional) |
+<a id="architecture"></a>
+## 🏗️ Arquitectura
 
-**Arquitectura DDD de 4 capas**
-
-```
-interfaces (HTTP/Router/DTO/Handlers)
-      │
-      ▼
-application (orquestación de casos de uso Service)
-      │
-      ▼
-domain (Aggregate / Repository trait / Domain Service)
-      ▲
-      │
-infrastructure (implementación SeaORM Repo / configuración / base de datos)
-```
-
-### Por qué dividir por Crate — compilación paralela multi-crate con Cargo Workspace
-
-La unidad de concurrencia y caché incremental de Cargo es el **Crate** (no los archivos `.rs` individuales). En un único crate, la expansión de proc-macros (`DeriveEntityModel` / `DeriveActiveModel`), la monomorfización genérica (`axum::Router`) y la comprobación de tipos se bloquean juntas, y editar un solo archivo invalida todo el crate. Un DAG amplio y plano permite que ramas independientes se compilen en paralelo en cuanto se emite el metadato `.rmeta` superior (sin esperar al codegen de LLVM). Junto con `default-members = ["crates/rwms-server"]` y perfiles escalonados (`[profile.dev]` con `debug = "line-tables-only"` + `opt-level = 1` en dependencias, `[profile.release-fast]` y `[profile.release]` con `thin LTO` / `lto = "thin"`), es la optimización más común y con mayor ROI en Rust.
-
-Dividir `rwms` resuelve el acoplamiento de 120 archivos `.rs` (11 modelos de entidad `SeaORM` con proc-macros, 11 repositorios SQLx y 10 controladores genéricos `Axum`) en un solo crate. Gracias al despacho dinámico `Arc<dyn *Repository>`, junto con `jwt_utils` en `rwms-application` y `AppState` en `rwms-interfaces`, la **rama Web (`rwms-application` → `rwms-interfaces`) y la rama ORM (`rwms-infrastructure`) se compilan 100% en paralelo** sin dependencias cruzadas:
+**Cargo Workspace paralelo de 5 crates y diseño DDD de doble vía**
 
 ```mermaid
 flowchart BT
-    subgraph L0["L0: Dominio puro (cero SeaORM / Axum / Tokio, 1–2s .rmeta)"]
-        rwms_domain["rwms-domain<br/>Agregados + 12 Repository Trait"]
+    subgraph L0["L0: Capa de dominio pura (cero SeaORM / Axum / Tokio)"]
+        rwms_domain["rwms-domain (Agregados + 12 Repository Traits)"]
     end
 
-    subgraph L1["L1: Web y ORM 100% en paralelo (doble rama)"]
-        subgraph WebTrack["Rama A: App y Axum HTTP (cero SeaORM)"]
-            rwms_application["rwms-application<br/>Service + jwt_utils"]
-            rwms_interfaces["rwms-interfaces<br/>10 Controladores + AppState + axum"]
+    subgraph L1["L1: Vías paralelas Web y ORM"]
+        subgraph WebTrack["Vía A: Aplicación y Axum HTTP (cero SeaORM)"]
+            rwms_application["rwms-application (Servicios + jwt_utils)"]
+            rwms_interfaces["rwms-interfaces (10 controladores + AppState + axum)"]
             rwms_application --> rwms_interfaces
         end
-        subgraph DbTrack["Rama B: Macros SeaORM y persistencia (cero Axum)"]
-            rwms_infrastructure["rwms-infrastructure<br/>11 Modelos SeaORM + SQLx + app_config"]
+        subgraph DbTrack["Vía B: SeaORM y persistencia (cero Axum)"]
+            rwms_infrastructure["rwms-infrastructure (11 modelos SeaORM + SQLx)"]
         end
     end
 
-    subgraph L2["L2: Capa ligera de arranque DI (default-members)"]
-        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    subgraph L2["L2: Capa ligera de arranque DI"]
+        rwms_server["rwms-server (bin: rwms · build_app_state)"]
     end
 
     rwms_domain --> rwms_application
@@ -101,181 +108,122 @@ flowchart BT
     rwms_infrastructure --> rwms_server
 ```
 
-| Capa / Crate | Dependencias pesadas aisladas y límite de desacoplo | Beneficio directo |
-|---|---|---|
-| `crates/rwms-domain` | Agregados, objetos de valor, servicios de dominio, traits de repositorio `#[async_trait]`; **cero `sea-orm` / cero `axum` / cero `tokio`** | Compila primero y genera `.rmeta` en ~1–2s para desbloquear el resto |
-| `crates/rwms-application` | 9 servicios de aplicación, `ServiceError`, `jwt_utils`; solo depende de `rwms-domain` + crates ligeros | Aísla la orquestación de casos de uso sin deps Web ni BD |
-| `crates/rwms-interfaces` | DTOs, 10 controladores `axum`, `auth_middleware`, `routes.rs`, `AppState`; aísla `axum` / `axum-extra` / `tower` / `tower-http` (**cero `sea-orm`**) | Forma la rama Web, en paralelo con `rwms-infrastructure` |
-| `crates/rwms-infrastructure` | 11 modelos de entidad `SeaORM` (proc-macros), 11 impls `SeaOrm*Repository`, `database.rs`, `database_init.rs`, `app_config.rs`; aísla `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` | Forma la rama ORM; macros y SQLx no bloquean la capa Web |
-| `crates/rwms-server` (`bin: rwms`) | Raíz de composición ligera: `main.rs` + cableado DI `build_app_state()` | Mantiene `Dockerfile` y CI multiplataforma sin cambios y preserva rutas `application.yml` / `static/` |
+### Resumen del stack tecnológico
 
-**Ganancias en compilación incremental:**
-- Cambiar rutas HTTP, DTOs o controladores **no** recompila proc-macros ni modelos `SeaORM`.
-- Cambiar SQL, esquema o configuración **no** recompila controladores ni middleware `Axum`.
-- El ligero `rwms-server` se vuelve a enlazar en **~1s**.
+| Capa | Tecnología / Descripción |
+|---|---|
+| Framework Web | `axum 0.7` (enrutamiento, extractores, middleware) |
+| Runtime asíncrono | `tokio 1` (full) |
+| ORM / Base de datos | `sea-orm 0.12` + SQLite (`sqlx-sqlite`, totalmente local) |
+| Auth / Config / Logs | `jsonwebtoken` + `auth_middleware`; `application.yml` + `dotenvy`; logs rotativos con `tracing` |
+| Frontend y empaquetado | HTML5 / CSS3 / JS nativos (`static/`); Inno Setup (opcional en Windows); `Dockerfile` |
 
-## Páginas del frontend
+<details>
+<summary><b>🧩 Desplegar estructura de directorios y páginas frontend integradas</b></summary>
 
-Páginas en `static/`: `login.html` (inicio de sesión), `index.html` (inicio), `material.html` (materiales), `category.html` (categorías), `warehouse.html` (almacenes), `supplier.html` (proveedores), `customer.html` (clientes), `inorder.html` (entradas), `outorder.html` (salidas), `stock.html` (inventario).
-
-## Plataformas compatibles
-
-| Plataforma | Estado | Notas |
-|---|---|---|
-| Windows x64 | ✅ | Recomendado; también incluye script de instalador Inno Setup |
-| macOS (Intel / Apple Silicon) | ✅ compilación CI | Binario universal generado por `release.yml` |
-| Linux x64 | ✅ compilación CI | Directorio de datos por defecto `/wms` (volumen montable) |
-
-## Compilación
-
-Requiere Rust **1.85+** (`edition = "2024"`).
-
-```bash
-cargo build --release
+```text
+crates/
+  rwms-domain/             Capa de dominio: agregados, traits de repositorio, domain_service
+  rwms-application/        Capa de aplicación: auth/material/category/warehouse/supplier/customer/in_order/out_order/stock
+  rwms-infrastructure/     Infraestructura: entidades y repositorios SeaORM, app_config, inicialización y migraciones DB
+  rwms-interfaces/         Capa de interfaz: rutas HTTP, controladores, middleware JWT, AppState
+  rwms-server/             Punto de entrada (main.rs): raíz de composición, logs y conexión DB, servidor Axum
+static/                    10 páginas: login / index / material / category / warehouse / supplier / customer / inorder / outorder / stock
+docs/                      Manual de usuario, guía de comentarios e índice de documentación
+.github/workflows/         Flujo unificado de publicación (release.yml)
+application.yml / Dockerfile / installer.iss / setup.iss / build.ps1
 ```
 
-### Windows (MSVC)
+</details>
 
-```powershell
-# Requiere Visual Studio Build Tools (C++ y Windows SDK)
-cargo build --release
-```
+---
 
-### macOS / Linux
+<a id="quick-start"></a>
+## 🚀 Inicio rápido
 
-```bash
-cargo build --release
-```
-
-## Artefactos precompilados / multiplataforma
-
-- **Releases**: <https://github.com/shuying-code/rwms/releases> (Windows / macOS universal / Linux x64).
-- **Flujo de lanzamiento unificado**: `.github/workflows/release.yml` (`Release Build`) compila artefactos para tres plataformas e imagen GHCR manualmente o por tag `vXX.XX.XX`, generando `SHA256SUMS.txt`.
-- **Imagen de contenedor (GHCR)**:
+### Docker (recomendado)
 
 ```bash
 docker pull ghcr.io/shuying-code/rwms:latest
 docker run --rm -p 8080:8080 -v rwms-data:/wms ghcr.io/shuying-code/rwms:latest
-# abre http://localhost:8080/login.html
 ```
 
-## Uso
+### Binario o desde el código fuente (Rust 1.85+, Edition 2024)
 
 ```bash
-rwms                 # inicia el servidor (por defecto 0.0.0.0:8080)
+# Compilar desde el código fuente
+cargo build --release
+
+# Iniciar el servidor (por defecto 0.0.0.0:8080)
+rwms
 ```
 
-- URL: <http://localhost:8080/login.html>
-- Cuenta por defecto: `admin` / `admin` (**cámbiala en producción**)
-- Verificación de estado: <http://localhost:8080/health>
+- **URL de acceso**: <http://localhost:8080/login.html>
+- **Health check**: <http://localhost:8080/health> (devuelve `{"status":"UP","service":"WMS"}`)
+- **Credenciales por defecto**: `admin` / `admin` (**cambia la contraseña y `JWT_SECRET` en producción**)
 
-Al iniciar crea `wms.db` en el directorio de datos y genera las tablas automáticamente (esquema y migraciones en el primer arranque).
+> Binarios precompilados (Windows x64 / macOS Universal / Linux x64 + `SHA256SUMS.txt`): [Releases](https://github.com/shuying-code/rwms/releases).
 
-## Configuración
+---
 
-La configuración proviene de `application.yml` (cambia con `APP_ENV`). Variables de entorno habituales:
+<a id="config-api"></a>
+## ⚙️ Configuración y API
+
+### Variables de entorno y directorio de datos
 
 | Variable | Descripción |
 |---|---|
-| `PORT` | Puerto de escucha (por defecto `server.port` en `application.yml`, es decir, 8080) |
-| `JWT_SECRET` | Secreto JWT (sobrescribe `jwt.secret`; **obligatorio en producción**) |
-| `APP_ENV` | Entorno (dev / test / prod) |
-| `RUST_LOG` | Filtro de nivel de log (p. ej. `info`, `debug`) |
+| `PORT` | Puerto de escucha (por defecto `server.port` en `application.yml`, es decir `8080`) |
+| `JWT_SECRET` | Clave secreta JWT (sobrescribe `jwt.secret`, **obligatoria en producción**) |
+| `APP_ENV` | Identificador de entorno (`dev` / `test` / `prod`) |
+| `RUST_LOG` | Filtro de nivel de registro (por ejemplo `info`, `debug`) |
 
-## Base de datos y directorio de datos
+Ubicación de la base SQLite `wms.db` y logs diarios `wms.log`: Windows `C:\ProgramData\wms\` · Linux / macOS `/wms/` (en Docker se recomienda montar un volumen en `/wms`).
 
-La ubicación del archivo SQLite `wms.db` depende de la plataforma:
+### Resumen de la API REST
 
-| Plataforma | Ruta |
-|---|---|
-| Windows | `C:\ProgramData\wms\wms.db` |
-| Linux / macOS | `/wms/wms.db` (Docker: monta un volumen en `/wms`) |
-
-Los logs se guardan en el mismo directorio que la base de datos (`wms.log`, rotación diaria).
-
-## Resumen de la API
-
-**Rutas públicas (sin autenticación)**: `GET /`, `GET /health`, `POST /api/login`.
-
-**Rutas protegidas (requieren `Authorization: Bearer <token>`)**:
+- **Rutas públicas**: `GET /` · `GET /health` · `POST /api/login`
+- **Rutas protegidas** (requieren `Authorization: Bearer <token>`):
 
 | Recurso | Endpoints |
 |---|---|
-| Cierre de sesión | `POST /api/logout` |
-| Materiales | `GET/POST /api/materials`, `GET/DELETE /api/materials/:id`, `POST /api/materials/update` |
-| Categorías | `GET/POST /api/categories`, `GET/DELETE /api/categories/:id`, `POST /api/categories/update` |
-| Almacenes | `GET/POST /api/warehouses`, `GET/DELETE /api/warehouses/:id`, `POST /api/warehouses/update` |
-| Proveedores | `GET/POST /api/suppliers`, `GET/DELETE /api/suppliers/:id`, `POST /api/suppliers/update` |
-| Clientes | `GET/POST /api/customers`, `GET/DELETE /api/customers/:id`, `POST /api/customers/update` |
-| Entradas | `GET/POST /api/in-orders`, `GET/DELETE /api/in-orders/:id`, `POST /api/in-orders/audit`, `GET /api/in-orders/:id/items` |
-| Salidas | `GET/POST /api/out-orders`, `GET/DELETE /api/out-orders/:id`, `POST /api/out-orders/audit`, `GET /api/out-orders/:id/items` |
-| Inventario | `GET /api/stocks` |
+| Cerrar sesión | `POST /api/logout` |
+| Materiales / Categorías / Almacenes / Proveedores / Clientes | `GET/POST /api/{res}` · `GET/DELETE /api/{res}/:id` · `POST /api/{res}/update` (`materials` / `categories` / `warehouses` / `suppliers` / `customers`) |
+| Órdenes de entrada / salida | `GET/POST /api/{in,out}-orders` · `GET/DELETE /api/{in,out}-orders/:id` · `POST /api/{in,out}-orders/audit` · `GET /api/{in,out}-orders/:id/items` |
+| Consulta de inventario | `GET /api/stocks` (filtros múltiples + paginación) |
 
-## Estructura del proyecto
+---
 
-```
-crates/
-  rwms-domain/             capa de dominio: agregados, objetos de valor, traits de repositorio, servicios de dominio
-  rwms-application/        capa de aplicación: servicios de casos de uso y DTO
-  rwms-infrastructure/     infraestructura: modelos/repositorios SeaORM, configuración e inicialización de BD
-  rwms-interfaces/         capa de interfaces: rutas HTTP, controladores, middleware JWT, AppState
-  rwms-server/             punto de entrada (main.rs): composición de dependencias y servidor Axum
-static/                    páginas frontend (HTML/CSS/JS, 10 páginas)
-docs/                      manual de usuario, guía de comentarios, índice
-.github/workflows/         flujo de lanzamiento unificado (release.yml)
-application.yml            configuración de la aplicación
-Dockerfile                 construcción de imagen de contenedor
-installer.iss / setup.iss  scripts de Inno Setup (Windows)
-build.ps1                  script local de empaquetado (Windows)
-```
+<a id="faq"></a>
+## ❓ Preguntas frecuentes
 
-## Verificación
+<details>
+<summary><b>¿Necesito instalar una base de datos externa? ¿Cuál es la cuenta por defecto?</b></summary>
+No. El SQLite integrado crea `wms.db` y sus tablas automáticamente en el primer inicio. La cuenta predeterminada es `admin` / `admin`; cambia la contraseña y `JWT_SECRET` antes de usarla en producción.
+</details>
 
-- `GET /health` devuelve `{"status":"UP","service":"WMS"}`.
-- `GET /` devuelve un mensaje de inicio correcto.
-- La CI compila en las tres plataformas (Windows / macOS / Ubuntu).
+<details>
+<summary><b>¿Qué hago si el puerto está ocupado? ¿Dónde están los datos?</b></summary>
+Inicia con `PORT=9090` o modifica `server.port` en `application.yml`. Los datos se encuentran en `C:\ProgramData\wms` en Windows y en `/wms` en Linux / macOS.
+</details>
 
-## Preguntas frecuentes (FAQ)
+---
 
-**P: ¿Necesito instalar una base de datos?**
-No. SQLite está integrado; `wms.db` se crea y las tablas se construyen al primer arranque.
+<a id="community"></a>
+## 📚 Documentación y comentarios
 
-**P: ¿Cuál es la cuenta por defecto?**
-`admin` / `admin`. Cambia la contraseña y `JWT_SECRET` antes del uso real.
+- 📖 [Manual de usuario (chino)](docs/用户操作手册.md) · [Guía de despliegue](DEPLOYMENT.md) · [Guía de comentarios](docs/FEEDBACK.md) · [Índice de documentación](docs/README.md)
+- 🐛 [Enviar un Issue](https://github.com/shuying-code/rwms/issues/new/choose) (los mantenedores suelen revisarlos una vez por semana)
+- 📜 [Registro de cambios](CHANGELOG.md) · 🤝 [Contribuir](CONTRIBUTING.md) · 🔐 [Política de seguridad](SECURITY.md) · ⚖️ [Código de conducta](CODE_OF_CONDUCT.md) · 📄 [MIT License](LICENSE)
 
-**P: El puerto está ocupado, ¿qué hago?**
-Inicia con `PORT=9090` (o cambia `server.port` en `application.yml`).
+<div align="center">
+  <br />
+  <p>⭐ Si <b>rwms</b> te resulta útil, ¡dale una estrella (Star) para apoyar el desarrollo de código abierto!</p>
+  <p>
+    <a href="https://github.com/shuying-code/rwms/releases">Releases</a> ·
+    <a href="https://github.com/shuying-code/rwms/issues">Issues</a> ·
+    <a href="https://github.com/shuying-code">Más proyectos (@shuying-code)</a>
+  </p>
+</div>
 
-**P: ¿Dónde está el directorio de datos?**
-Ver «Base de datos y directorio de datos»; Windows es `C:\ProgramData\wms`, Linux/macOS es `/wms`.
-
-## Comentarios (Issues)
-
-¿Encontraste un problema o tienes una sugerencia? Usa GitHub Issues: <https://github.com/shuying-code/rwms/issues/new/choose>. Lee la **[guía de comentarios](docs/FEEDBACK.md)** antes de enviar.
-
-- **🐞 Reporte de error**: errores reproducibles, fallos, crashes
-- **💡 Solicitud de función**: nuevas funciones o mejoras
-- **❓ Consulta / comentarios**: uso, configuración, opiniones generales
-
-> Los mantenedores suelen atender los issues **una vez por semana**. Cuanto más específico sea el informe (versión, SO, pasos, errores, ejemplo mínimo), más rápida será la corrección.
-
-## Resumen de cambios
-
-- **Workspace paralelo de 5 crates**: dividido en `rwms-domain`, `rwms-application`, `rwms-infrastructure`, `rwms-interfaces` y `rwms-server`.
-- **Flujo de lanzamiento unificado**: `.github/workflows/release.yml` (`Release Build`) con tags `vXX.XX.XX`, `SHA256SUMS.txt` e imagen GHCR.
-- **Comentarios en chino línea por línea**: añadidos en fuentes Rust / HTML / PowerShell.
-- Primera versión pública: API backend WMS completa + frontend web integrado + autenticación JWT.
-- Compilaciones multiplataforma (Windows / macOS / Linux) + imagen de contenedor (GHCR).
-- Ver `CHANGELOG.md` y `DEPLOYMENT.md` para más detalles.
-
-## Documentación
-
-| Archivo | Contenido |
-|---|---|
-| `DEPLOYMENT.md` | Despliegue y empaquetado |
-| `docs/FEEDBACK.md` | Guía de comentarios |
-| `docs/README.md` | Índice de documentación |
-
-## Licencia
-
-[MIT](LICENSE)
+<p align="right">(<a href="#readme-top">⬆ Volver arriba</a>)</p>
