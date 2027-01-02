@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (SeaORM Repo 实现 / 配置 / 数据库)
 ```
 
+### 为什么按 Crate（包）划分 —— Cargo Workspace 多 Crate 并行
+
+Cargo 的并发调度与增量缓存粒度是 **Crate**（而非单个 `.rs` 文件）。在单 Crate 结构下，过程宏展开（`DeriveEntityModel` / `DeriveActiveModel`）、泛型单态化（`axum::Router`）与类型检查会被串行挤在同一编译单元中，改动任意文件都会让整个 Crate 缓存失效。采用宽而扁平的 DAG 划分后，上游 Crate 一旦产出 `.rmeta` 元数据（无需等待 LLVM 代码生成），下游独立分支即可并行编译；再配合 `default-members = ["crates/rwms-server"]` 与分级编译配置（`[profile.dev]` 使用 `debug = "line-tables-only"` + 依赖 `opt-level = 1`、`[profile.release-fast]`、以及 `[profile.release]` 使用 `thin LTO` / `lto = "thin"`），这是 Rust 项目最通用、ROI 最高的编译加速方式。
+
+`rwms` 原先将 120 个 `.rs` 文件（11 个带过程宏的 `SeaORM` 实体模型、11 个 SQLx 仓储实现、10 个 `Axum` 泛型控制器）耦合在同一 Crate 中。借助 `Arc<dyn *Repository>` 动态分发，并将 `jwt_utils` 留在 `rwms-application`、`AppState` 放在 `rwms-interfaces`，**Web 线（`rwms-application` → `rwms-interfaces`）与 ORM 线（`rwms-infrastructure`）零交叉依赖，可 100% 并行编译**：
+
+| 层级 / Crate | 隔离的重型依赖与解耦边界 | 直接收益 |
+|---|---|---|
+| `crates/rwms-domain` | 聚合、值对象、领域服务、`#[async_trait]` 仓储 trait；**零 `sea-orm` / 零 `axum` / 零 `tokio`** | 最先编译，约 1–2s 产出 `.rmeta`，解锁下游全线并行 |
+| `crates/rwms-application` | 9 个应用服务、`ServiceError`、`jwt_utils`；仅依赖 `rwms-domain` 与轻量 crate | 隔离用例编排，不引入 Web 或数据库依赖 |
+| `crates/rwms-interfaces` | DTO、10 个 `axum` 控制器、`auth_middleware`、`routes.rs`、`AppState`；隔离 `axum` / `axum-extra` / `tower` / `tower-http`（**零 `sea-orm`**） | 构成 Web 线，与 `rwms-infrastructure` 完全并行 |
+| `crates/rwms-infrastructure` | 11 个 `SeaORM` 实体模型（过程宏）、11 个 `SeaOrm*Repository` 实现、`database.rs`、`database_init.rs`、`app_config.rs`；隔离 `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` | 构成 ORM 线，宏展开与 SQLx 编译不影响 Web 层 |
+| `crates/rwms-server`（`bin: rwms`） | 仅作薄组合根：`main.rs` + `build_app_state()` 依赖注入装配 | 保持 `Dockerfile` 与跨平台 CI 零改动，保留运行时 `application.yml` / `static/` 路径 |
+
+**增量构建收益：**
+- 修改 HTTP 路由、DTO 或控制器时，**不会**重新编译 `SeaORM` 过程宏与实体模型。
+- 修改 SQL、数据库表结构或配置逻辑时，**不会**重新编译 `Axum` 泛型控制器与中间件。
+- 仅改动入口装配时，精简的 `rwms-server` 约 **1s** 即可完成重链接。
+
 ## 前端页面
 
 `static/` 内置页面：`login.html`（登录）、`index.html`（首页）、`material.html`（物资）、`category.html`（分类）、`warehouse.html`（仓库）、`supplier.html`（供应商）、`customer.html`（客户）、`inorder.html`（入库单）、`outorder.html`（出库单）、`stock.html`（库存）。

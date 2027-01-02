@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (SeaORM-Repo-Implementierung / Konfiguration / Datenbank)
 ```
 
+### Warum nach Crate aufteilen — Paralleler Multi-Crate-Build mit Cargo Workspace
+
+Die Parallelitäts- und inkrementelle Cache-Einheit von Cargo ist das **Crate** (nicht einzelne `.rs`-Dateien). In einem einzelnen Crate stauen sich Proc-Macro-Expansion (`DeriveEntityModel` / `DeriveActiveModel`), generische Monomorphisierung (`axum::Router`) und Typprüfung gemeinsam, und eine einzige Änderung invalidiert das gesamte Crate. Ein breiter, flacher DAG lässt unabhängige Stränge parallel kompilieren, sobald die vorgelagerten `.rmeta`-Metadaten vorliegen (ohne auf LLVM-Codegen zu warten). Zusammen mit `default-members = ["crates/rwms-server"]` und abgestuften Profilen (`[profile.dev]` mit `debug = "line-tables-only"` + `opt-level = 1` für Abhängigkeiten, `[profile.release-fast]` sowie `[profile.release]` mit `thin LTO` / `lto = "thin"`) ist das die gängigste Build-Beschleunigung mit dem höchsten ROI in Rust.
+
+Die Aufteilung von `rwms` löst die Kopplung von 120 `.rs`-Dateien (11 `SeaORM`-Entitätsmodelle mit Proc-Macros, 11 SQLx-Repositories und 10 generische `Axum`-Controller) in einem einzigen Crate. Durch dynamisches Dispatching via `Arc<dyn *Repository>` sowie `jwt_utils` in `rwms-application` und `AppState` in `rwms-interfaces` kompilieren der **Web-Strang (`rwms-application` → `rwms-interfaces`) und der ORM-Strang (`rwms-infrastructure`) zu 100 % parallel** ohne gegenseitige Abhängigkeit:
+
+| Schicht / Crate | Isolierte schwere Abhängigkeiten & Grenze | Direkter Nutzen |
+|---|---|---|
+| `crates/rwms-domain` | Aggregate, Value Objects, Domain-Services, `#[async_trait]`-Repository-Traits; **null `sea-orm` / null `axum` / null `tokio`** | Kompiliert zuerst, liefert `.rmeta` in ~1–2s und gibt alle nachgelagerten Stränge frei |
+| `crates/rwms-application` | 9 Anwendungsservices, `ServiceError`, `jwt_utils`; hängt nur von `rwms-domain` + leichten Crates ab | Isoliert Use-Case-Orchestrierung ohne Web- oder DB-Abhängigkeiten |
+| `crates/rwms-interfaces` | DTOs, 10 `axum`-Controller, `auth_middleware`, `routes.rs`, `AppState`; isoliert `axum` / `axum-extra` / `tower` / `tower-http` (**null `sea-orm`**) | Bildet den Web-Strang, parallel zu `rwms-infrastructure` |
+| `crates/rwms-infrastructure` | 11 `SeaORM`-Proc-Macro-Modelle, 11 `SeaOrm*Repository`-Impls, `database.rs`, `database_init.rs`, `app_config.rs`; isoliert `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` | Bildet den ORM-Strang; Makros und SQLx blockieren die Web-Schicht nicht |
+| `crates/rwms-server` (`bin: rwms`) | Schlanke Composition Root: `main.rs` + DI-Verdrahtung `build_app_state()` | Hält `Dockerfile` und Cross-Platform-CI unverändert und bewahrt Laufzeitpfade `application.yml` / `static/` |
+
+**Vorteile beim inkrementellen Build:**
+- Änderungen an HTTP-Routen, DTOs oder Controllern kompilieren `SeaORM`-Proc-Macros und Entitätsmodelle **nicht** neu.
+- Änderungen an SQL, Schema oder Konfiguration kompilieren `Axum`-Controller und Middleware **nicht** neu.
+- Das schlanke `rwms-server` wird in **~1s** neu gelinkt.
+
 ## Frontend-Seiten
 
 Seiten in `static/`: `login.html` (Anmeldung), `index.html` (Start), `material.html` (Materialien), `category.html` (Kategorien), `warehouse.html` (Lager), `supplier.html` (Lieferanten), `customer.html` (Kunden), `inorder.html` (Eingang), `outorder.html` (Ausgang), `stock.html` (Bestand).

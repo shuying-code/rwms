@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (SeaORM Repo 實作 / 設定 / 資料庫)
 ```
 
+### 為何依 Crate（套件）劃分 —— Cargo Workspace 多 Crate 並行
+
+Cargo 的並行排程與增量快取粒度是 **Crate**（而非單一 `.rs` 檔案）。在單 Crate 結構下，程序巨集展開（`DeriveEntityModel` / `DeriveActiveModel`）、泛型單態化（`axum::Router`）與型別檢查會被串行擠在同一編譯單元中，修改任一檔案都會讓整個 Crate 快取失效。採用寬而扁平的 DAG 劃分後，上游 Crate 一旦產出 `.rmeta` 中繼資料（無須等待 LLVM 程式碼生成），下游獨立分支即可並行編譯；再搭配 `default-members = ["crates/rwms-server"]` 與分級編譯設定（`[profile.dev]` 採用 `debug = "line-tables-only"` + 相依套件 `opt-level = 1`、`[profile.release-fast]`、以及 `[profile.release]` 採用 `thin LTO` / `lto = "thin"`），這是 Rust 專案最通用、投資報酬率最高的編譯加速方式。
+
+`rwms` 原先將 120 個 `.rs` 檔案（11 個含程序巨集的 `SeaORM` 實體模型、11 個 SQLx 倉儲實作、10 個 `Axum` 泛型控制器）耦合在同一 Crate 中。藉由 `Arc<dyn *Repository>` 動態派發，並將 `jwt_utils` 留在 `rwms-application`、`AppState` 放在 `rwms-interfaces`，**Web 線（`rwms-application` → `rwms-interfaces`）與 ORM 線（`rwms-infrastructure`）零交叉相依，可 100% 並行編譯**：
+
+| 層級 / Crate | 隔離的重型相依與解耦邊界 | 直接收益 |
+|---|---|---|
+| `crates/rwms-domain` | 聚合、值物件、領域服務、`#[async_trait]` 倉儲 trait；**零 `sea-orm` / 零 `axum` / 零 `tokio`** | 最先編譯，約 1–2s 產出 `.rmeta`，解鎖下游全線並行 |
+| `crates/rwms-application` | 9 個應用服務、`ServiceError`、`jwt_utils`；僅相依 `rwms-domain` 與輕量 crate | 隔離用例編排，不引入 Web 或資料庫相依 |
+| `crates/rwms-interfaces` | DTO、10 個 `axum` 控制器、`auth_middleware`、`routes.rs`、`AppState`；隔離 `axum` / `axum-extra` / `tower` / `tower-http`（**零 `sea-orm`**） | 構成 Web 線，與 `rwms-infrastructure` 完全並行 |
+| `crates/rwms-infrastructure` | 11 個 `SeaORM` 實體模型（程序巨集）、11 個 `SeaOrm*Repository` 實作、`database.rs`、`database_init.rs`、`app_config.rs`；隔離 `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` | 構成 ORM 線，巨集展開與 SQLx 編譯不影響 Web 層 |
+| `crates/rwms-server`（`bin: rwms`） | 僅作薄組合根：`main.rs` + `build_app_state()` 相依注入裝配 | 維持 `Dockerfile` 與跨平台 CI 零改動，保留執行期 `application.yml` / `static/` 路徑 |
+
+**增量建置收益：**
+- 修改 HTTP 路由、DTO 或控制器時，**不會**重新編譯 `SeaORM` 程序巨集與實體模型。
+- 修改 SQL、資料庫結構或設定邏輯時，**不會**重新編譯 `Axum` 泛型控制器與中介軟體。
+- 僅更動入口裝配時，精簡的 `rwms-server` 約 **1s** 即可完成重新連結。
+
 ## 前端頁面
 
 `static/` 內建頁面：`login.html`（登入）、`index.html`（首頁）、`material.html`（物資）、`category.html`（分類）、`warehouse.html`（倉庫）、`supplier.html`（供應商）、`customer.html`（客戶）、`inorder.html`（入庫單）、`outorder.html`（出庫單）、`stock.html`（庫存）。

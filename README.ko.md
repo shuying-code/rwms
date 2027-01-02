@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (SeaORM Repo 구현 / 설정 / 데이터베이스)
 ```
 
+### Crate 단위 분리 이유 —— Cargo Workspace 멀티 Crate 병렬 빌드
+
+Cargo 의 병렬 실행과 증분 캐시 단위는 개별 `.rs` 파일이 아니라 **Crate** 입니다. 단일 Crate 구조에서는 절차적 매크로 확장(`DeriveEntityModel` / `DeriveActiveModel`), 제네릭 단형화(`axum::Router`), 타입 검사가 한곳에서 병목을 일으키며, 파일 하나만 수정해도 Crate 전체 캐시가 무효화됩니다. 넓고 평탄한 DAG 로 나누면 상위 Crate 가 `.rmeta` 메타데이터를 생성하는 즉시(LLVM 코드 생성을 기다리지 않고) 독립 트랙들이 병렬로 컴파일됩니다. 여기에 `default-members = ["crates/rwms-server"]` 와 계층형 프로파일(`[profile.dev]` 의 `debug = "line-tables-only"` + 의존성 `opt-level = 1`, `[profile.release-fast]`, `[profile.release]` 의 `thin LTO` / `lto = "thin"`)을 결합하면 가장 보편적이고 ROI 가 높은 빌드 최적화가 됩니다.
+
+`rwms` 는 120 개의 `.rs` 파일(절차적 매크로 기반 `SeaORM` 엔티티 모델 11개, SQLx 저장소 구현 11개, `Axum` 제네릭 컨트롤러 10개)이 단일 Crate 에 결합된 문제를 해결합니다. `Arc<dyn *Repository>` 동적 디스패치와 함께 `jwt_utils` 를 `rwms-application`, `AppState` 를 `rwms-interfaces` 에 배치하여 **Web 트랙(`rwms-application` → `rwms-interfaces`)과 ORM 트랙(`rwms-infrastructure`)이 상호 의존성 없이 100% 병렬 컴파일**됩니다.
+
+| 계층 / Crate | 분리된 무거운 의존성 및 경계 | 직접적인 이점 |
+|---|---|---|
+| `crates/rwms-domain` | 애그리거트, 값 객체, 도메인 서비스, `#[async_trait]` 저장소 trait (**`sea-orm` / `axum` / `tokio` 제로**) | 가장 먼저 컴파일되어 약 1–2s 내 `.rmeta` 생성 후 하위 트랙 해제 |
+| `crates/rwms-application` | 애플리케이션 서비스 9개, `ServiceError`, `jwt_utils` (`rwms-domain` + 경량 crate 만 의존) | Web/DB 의존성 없이 유스케이스 오케스트레이션 분리 |
+| `crates/rwms-interfaces` | DTO, `axum` 컨트롤러 10개, `auth_middleware`, `routes.rs`, `AppState`; `axum` / `axum-extra` / `tower` / `tower-http` 격리 (**`sea-orm` 제로**) | Web 트랙을 구성하며 `rwms-infrastructure` 와 완전 병렬 빌드 |
+| `crates/rwms-infrastructure` | `SeaORM` 절차적 매크로 엔티티 모델 11개, `SeaOrm*Repository` 구현 11개, `database.rs`, `database_init.rs`, `app_config.rs`; `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` 격리 | ORM 트랙을 구성하며 매크로 확장과 SQLx 가 Web 계층을 막지 않음 |
+| `crates/rwms-server` (`bin: rwms`) | 얇은 컴포지션 루트: `main.rs` + `build_app_state()` DI 연결 | `Dockerfile` 및 크로스 플랫폼 CI 무변경 유지, 런타임 `application.yml` / `static/` 경로 보존 |
+
+**증분 빌드 이점:**
+- HTTP 라우트, DTO, 컨트롤러를 수정해도 `SeaORM` 매크로와 엔티티 모델은 다시 컴파일되지 않습니다.
+- SQL, 스키마, 설정 코드를 수정해도 `Axum` 컨트롤러와 미들웨어는 다시 컴파일되지 않습니다.
+- 얇은 `rwms-server` 는 약 **1s** 만에 다시 링크됩니다.
+
 ## 프런트엔드 페이지
 
 `static/` 내 페이지: `login.html`(로그인), `index.html`(홈), `material.html`(자재), `category.html`(분류), `warehouse.html`(창고), `supplier.html`(공급업체), `customer.html`(고객), `inorder.html`(입고), `outorder.html`(출고), `stock.html`(재고).

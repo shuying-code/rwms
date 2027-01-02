@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (implementación SeaORM Repo / configuración / base de datos)
 ```
 
+### Por qué dividir por Crate — compilación paralela multi-crate con Cargo Workspace
+
+La unidad de concurrencia y caché incremental de Cargo es el **Crate** (no los archivos `.rs` individuales). En un único crate, la expansión de proc-macros (`DeriveEntityModel` / `DeriveActiveModel`), la monomorfización genérica (`axum::Router`) y la comprobación de tipos se bloquean juntas, y editar un solo archivo invalida todo el crate. Un DAG amplio y plano permite que ramas independientes se compilen en paralelo en cuanto se emite el metadato `.rmeta` superior (sin esperar al codegen de LLVM). Junto con `default-members = ["crates/rwms-server"]` y perfiles escalonados (`[profile.dev]` con `debug = "line-tables-only"` + `opt-level = 1` en dependencias, `[profile.release-fast]` y `[profile.release]` con `thin LTO` / `lto = "thin"`), es la optimización más común y con mayor ROI en Rust.
+
+Dividir `rwms` resuelve el acoplamiento de 120 archivos `.rs` (11 modelos de entidad `SeaORM` con proc-macros, 11 repositorios SQLx y 10 controladores genéricos `Axum`) en un solo crate. Gracias al despacho dinámico `Arc<dyn *Repository>`, junto con `jwt_utils` en `rwms-application` y `AppState` en `rwms-interfaces`, la **rama Web (`rwms-application` → `rwms-interfaces`) y la rama ORM (`rwms-infrastructure`) se compilan 100% en paralelo** sin dependencias cruzadas:
+
+| Capa / Crate | Dependencias pesadas aisladas y límite de desacoplo | Beneficio directo |
+|---|---|---|
+| `crates/rwms-domain` | Agregados, objetos de valor, servicios de dominio, traits de repositorio `#[async_trait]`; **cero `sea-orm` / cero `axum` / cero `tokio`** | Compila primero y genera `.rmeta` en ~1–2s para desbloquear el resto |
+| `crates/rwms-application` | 9 servicios de aplicación, `ServiceError`, `jwt_utils`; solo depende de `rwms-domain` + crates ligeros | Aísla la orquestación de casos de uso sin deps Web ni BD |
+| `crates/rwms-interfaces` | DTOs, 10 controladores `axum`, `auth_middleware`, `routes.rs`, `AppState`; aísla `axum` / `axum-extra` / `tower` / `tower-http` (**cero `sea-orm`**) | Forma la rama Web, en paralelo con `rwms-infrastructure` |
+| `crates/rwms-infrastructure` | 11 modelos de entidad `SeaORM` (proc-macros), 11 impls `SeaOrm*Repository`, `database.rs`, `database_init.rs`, `app_config.rs`; aísla `sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` | Forma la rama ORM; macros y SQLx no bloquean la capa Web |
+| `crates/rwms-server` (`bin: rwms`) | Raíz de composición ligera: `main.rs` + cableado DI `build_app_state()` | Mantiene `Dockerfile` y CI multiplataforma sin cambios y preserva rutas `application.yml` / `static/` |
+
+**Ganancias en compilación incremental:**
+- Cambiar rutas HTTP, DTOs o controladores **no** recompila proc-macros ni modelos `SeaORM`.
+- Cambiar SQL, esquema o configuración **no** recompila controladores ni middleware `Axum`.
+- El ligero `rwms-server` se vuelve a enlazar en **~1s**.
+
 ## Páginas del frontend
 
 Páginas en `static/`: `login.html` (inicio de sesión), `index.html` (inicio), `material.html` (materiales), `category.html` (categorías), `warehouse.html` (almacenes), `supplier.html` (proveedores), `customer.html` (clientes), `inorder.html` (entradas), `outorder.html` (salidas), `stock.html` (inventario).

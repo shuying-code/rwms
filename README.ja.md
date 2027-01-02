@@ -68,6 +68,25 @@ domain (Aggregate / Repository trait / Domain Service)
 infrastructure (SeaORM Repo 実装 / 設定 / データベース)
 ```
 
+### Crate 分割の理由 —— Cargo Workspace マルチ Crate 並列ビルド
+
+Cargo の並列実行とインクリメンタルキャッシュの単位は **Crate** です（個別の `.rs` ファイルではありません）。単一 Crate 構成では、手続きマクロ展開（`DeriveEntityModel` / `DeriveActiveModel`）、ジェネリクスの単相化（`axum::Router`）、型チェックが 1 つの単位で直列に詰まり、1 ファイルの編集で Crate 全体が無効化されます。幅広くフラットな DAG に分割すれば、上流が `.rmeta` メタデータを出力した時点で（LLVM コード生成を待たずに）独立したトラックが並列コンパイルされます。`default-members = ["crates/rwms-server"]` と段階的プロファイル（`[profile.dev]` の `debug = "line-tables-only"` + 依存クレート `opt-level = 1`、`[profile.release-fast]`、`[profile.release]` の `thin LTO` / `lto = "thin"`）と組み合わせることで、最も一般的で投資対効果の高いビルド高速化を実現します。
+
+`rwms` は 120 個の `.rs` ファイル（手続きマクロを持つ 11 個の `SeaORM` エンティティモデル、11 個の SQLx リポジトリ実装、10 個の `Axum` ジェネリックコントローラ）が単一 Crate に結合する課題を解消しています。`Arc<dyn *Repository>` の動的ディスパッチに加え、`jwt_utils` を `rwms-application`、`AppState` を `rwms-interfaces` に配置することで、**Web トラック（`rwms-application` → `rwms-interfaces`）と ORM トラック（`rwms-infrastructure`）が相互依存ゼロで 100% 並列コンパイル**できます。
+
+| レイヤ / Crate | 分離された重い依存と境界 | 直接的な効果 |
+|---|---|---|
+| `crates/rwms-domain` | 集約、値オブジェクト、ドメインサービス、`#[async_trait]` リポジトリ trait（**`sea-orm` / `axum` / `tokio` ゼロ**） | 最初にコンパイルされ、約 1–2s で `.rmeta` を出力して下流を解放 |
+| `crates/rwms-application` | 9 個のアプリケーションサービス、`ServiceError`、`jwt_utils`（依存は `rwms-domain` + 軽量 crate のみ） | Web や DB 依存なしでユースケース編成を分離 |
+| `crates/rwms-interfaces` | DTO、10 個の `axum` コントローラ、`auth_middleware`、`routes.rs`、`AppState`。`axum` / `axum-extra` / `tower` / `tower-http` を分離（**`sea-orm` ゼロ**） | Web トラックを形成し、`rwms-infrastructure` と完全並列 |
+| `crates/rwms-infrastructure` | 11 個の `SeaORM` エンティティモデル（手続きマクロ）、11 個の `SeaOrm*Repository` 実装、`database.rs`、`database_init.rs`、`app_config.rs`。`sea-orm` / `sqlx-sqlite` / `serde_yaml` / `dotenvy` を分離 | ORM トラックを形成し、マクロ展開や SQLx が Web 層をブロックしない |
+| `crates/rwms-server`（`bin: rwms`） | 薄いコンポジションルート：`main.rs` + `build_app_state()` の DI 配線 | `Dockerfile` とクロスプラットフォーム CI を無変更で維持し、実行時の `application.yml` / `static/` パスも保持 |
+
+**インクリメンタルビルドの効果：**
+- HTTP ルート、DTO、コントローラを変更しても、`SeaORM` 手続きマクロとエンティティモデルは再コンパイルされません。
+- SQL、スキーマ、設定ロジックを変更しても、`Axum` コントローラやミドルウェアは再コンパイルされません。
+- 薄い `rwms-server` の再リンクは約 **1s** で完了します。
+
 ## フロントエンドページ
 
 `static/` 内のページ：`login.html`（ログイン）、`index.html`（ホーム）、`material.html`（資材）、`category.html`（分類）、`warehouse.html`（倉庫）、`supplier.html`（仕入先）、`customer.html`（顧客）、`inorder.html`（入庫）、`outorder.html`（出庫）、`stock.html`（在庫）。
