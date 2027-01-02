@@ -74,6 +74,33 @@ L'unité de concurrence et de cache incrémental de Cargo est le **Crate** (et n
 
 Découper `rwms` élimine le couplage de 120 fichiers `.rs` (11 modèles d'entité `SeaORM` à proc-macros, 11 dépôts SQLx et 10 contrôleurs génériques `Axum`) dans un seul crate. Grâce à la répartition dynamique `Arc<dyn *Repository>`, ainsi qu'au placement de `jwt_utils` dans `rwms-application` et de `AppState` dans `rwms-interfaces`, la **branche Web (`rwms-application` → `rwms-interfaces`) et la branche ORM (`rwms-infrastructure`) compilent à 100 % en parallèle** sans dépendance croisée :
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: Domaine pur (zéro SeaORM / Axum / Tokio, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>Agrégats + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web et ORM 100 % en parallèle (double branche)"]
+        subgraph WebTrack["Branche A: App et Axum HTTP (zéro SeaORM)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 Contrôleurs + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["Branche B: Macros SeaORM et persistance (zéro Axum)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 Modèles SeaORM + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: Enveloppe légère de démarrage DI (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | Couche / Crate | Dépendances lourdes isolées et frontière | Bénéfice direct |
 |---|---|---|
 | `crates/rwms-domain` | Agrégats, objets-valeurs, services métier, traits de dépôt `#[async_trait]` ; **zéro `sea-orm` / zéro `axum` / zéro `tokio`** | Compile en premier et émet `.rmeta` en ~1–2s pour débloquer l'aval |

@@ -75,6 +75,33 @@ Cargo's concurrency and incremental cache unit is the **Crate** (not individual 
 
 Splitting `rwms` resolves the bottleneck of 120 `.rs` files coupling 11 `SeaORM` proc-macro entity models and 11 SQLx repositories with 10 `Axum` generic controllers in one crate. By using `Arc<dyn *Repository>` dynamic dispatch—plus placing `jwt_utils` in `rwms-application` and `AppState` in `rwms-interfaces`—the **Web track (`rwms-application` → `rwms-interfaces`) and ORM track (`rwms-infrastructure`) compile 100% in parallel** with zero cross-dependency:
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: Pure domain (zero SeaORM / Axum / Tokio, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>Aggregates + 12 Repository Traits"]
+    end
+
+    subgraph L1["L1: Web & ORM 100% dual-track parallel"]
+        subgraph WebTrack["Track A: App & Axum HTTP (zero SeaORM)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 Controllers + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["Track B: SeaORM macros & persistence (zero Axum)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 SeaORM Models + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: Thin DI startup shell (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | Layer / Crate | Isolated heavy deps & decoupling boundary | Direct benefit |
 |---|---|---|
 | `crates/rwms-domain` | Aggregates, value objects, domain services, `#[async_trait]` repository traits; **zero `sea-orm` / zero `axum` / zero `tokio`** | Compiles first and emits `.rmeta` in ~1–2s to unblock downstream tracks |

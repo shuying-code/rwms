@@ -74,6 +74,33 @@ infrastructure (реализация SeaORM Repo / конфигурация / б
 
 Разделение `rwms` устраняет связность 120 файлов `.rs` (11 моделей сущностей `SeaORM` с процедурными макросами, 11 репозиториев SQLx и 10 обобщённых контроллеров `Axum`) внутри одного crate. Благодаря динамической диспетчеризации `Arc<dyn *Repository>`, а также размещению `jwt_utils` в `rwms-application` и `AppState` в `rwms-interfaces`, **ветка Web (`rwms-application` → `rwms-interfaces`) и ветка ORM (`rwms-infrastructure`) компилируются на 100% параллельно** без перекрёстных зависимостей:
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: Чистый домен (ноль SeaORM / Axum / Tokio, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>Агрегаты + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web и ORM 100% параллельно в двух ветках"]
+        subgraph WebTrack["Ветка A: Приложение и Axum HTTP (ноль SeaORM)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 контроллеров + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["Ветка B: Макросы SeaORM и БД (ноль Axum)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 моделей SeaORM + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: Тонкая DI-оболочка запуска (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | Слой / Crate | Изолированные тяжёлые зависимости и граница | Прямая выгода |
 |---|---|---|
 | `crates/rwms-domain` | Агрегаты, объекты-значения, доменные сервисы, trait'ы репозиториев `#[async_trait]`; **ноль `sea-orm` / ноль `axum` / ноль `tokio`** | Компилируется первым, отдаёт `.rmeta` за ~1–2s и разблокирует остальные ветки |

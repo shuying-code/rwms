@@ -74,6 +74,33 @@ La unidad de concurrencia y caché incremental de Cargo es el **Crate** (no los 
 
 Dividir `rwms` resuelve el acoplamiento de 120 archivos `.rs` (11 modelos de entidad `SeaORM` con proc-macros, 11 repositorios SQLx y 10 controladores genéricos `Axum`) en un solo crate. Gracias al despacho dinámico `Arc<dyn *Repository>`, junto con `jwt_utils` en `rwms-application` y `AppState` en `rwms-interfaces`, la **rama Web (`rwms-application` → `rwms-interfaces`) y la rama ORM (`rwms-infrastructure`) se compilan 100% en paralelo** sin dependencias cruzadas:
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: Dominio puro (cero SeaORM / Axum / Tokio, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>Agregados + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web y ORM 100% en paralelo (doble rama)"]
+        subgraph WebTrack["Rama A: App y Axum HTTP (cero SeaORM)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 Controladores + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["Rama B: Macros SeaORM y persistencia (cero Axum)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 Modelos SeaORM + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: Capa ligera de arranque DI (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | Capa / Crate | Dependencias pesadas aisladas y límite de desacoplo | Beneficio directo |
 |---|---|---|
 | `crates/rwms-domain` | Agregados, objetos de valor, servicios de dominio, traits de repositorio `#[async_trait]`; **cero `sea-orm` / cero `axum` / cero `tokio`** | Compila primero y genera `.rmeta` en ~1–2s para desbloquear el resto |

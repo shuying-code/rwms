@@ -74,6 +74,33 @@ Cargo 의 병렬 실행과 증분 캐시 단위는 개별 `.rs` 파일이 아니
 
 `rwms` 는 120 개의 `.rs` 파일(절차적 매크로 기반 `SeaORM` 엔티티 모델 11개, SQLx 저장소 구현 11개, `Axum` 제네릭 컨트롤러 10개)이 단일 Crate 에 결합된 문제를 해결합니다. `Arc<dyn *Repository>` 동적 디스패치와 함께 `jwt_utils` 를 `rwms-application`, `AppState` 를 `rwms-interfaces` 에 배치하여 **Web 트랙(`rwms-application` → `rwms-interfaces`)과 ORM 트랙(`rwms-infrastructure`)이 상호 의존성 없이 100% 병렬 컴파일**됩니다.
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: 순수 도메인 (SeaORM / Axum / Tokio 제로, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>애그리거트 + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web 및 ORM 100% 듀얼 트랙 병렬"]
+        subgraph WebTrack["트랙 A: 앱 및 Axum HTTP (SeaORM 제로)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 컨트롤러 + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["트랙 B: SeaORM 매크로 및 영속성 (Axum 제로)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 SeaORM 모델 + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: 얇은 DI 실행 셸 (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | 계층 / Crate | 분리된 무거운 의존성 및 경계 | 직접적인 이점 |
 |---|---|---|
 | `crates/rwms-domain` | 애그리거트, 값 객체, 도메인 서비스, `#[async_trait]` 저장소 trait (**`sea-orm` / `axum` / `tokio` 제로**) | 가장 먼저 컴파일되어 약 1–2s 내 `.rmeta` 생성 후 하위 트랙 해제 |

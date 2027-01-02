@@ -74,6 +74,33 @@ Cargo 的并发调度与增量缓存粒度是 **Crate**（而非单个 `.rs` 文
 
 `rwms` 原先将 120 个 `.rs` 文件（11 个带过程宏的 `SeaORM` 实体模型、11 个 SQLx 仓储实现、10 个 `Axum` 泛型控制器）耦合在同一 Crate 中。借助 `Arc<dyn *Repository>` 动态分发，并将 `jwt_utils` 留在 `rwms-application`、`AppState` 放在 `rwms-interfaces`，**Web 线（`rwms-application` → `rwms-interfaces`）与 ORM 线（`rwms-infrastructure`）零交叉依赖，可 100% 并行编译**：
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: 纯领域层（零 SeaORM / Axum / Tokio，1–2s .rmeta）"]
+        rwms_domain["rwms-domain<br/>聚合 + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web 与 ORM 100% 双轨并行"]
+        subgraph WebTrack["轨道 A: 应用与 Axum HTTP（零 SeaORM）"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 控制器 + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["轨道 B: SeaORM 过程宏与持久化（零 Axum）"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 SeaORM 模型 + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: 薄 DI 启动壳（default-members）"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | 层级 / Crate | 隔离的重型依赖与解耦边界 | 直接收益 |
 |---|---|---|
 | `crates/rwms-domain` | 聚合、值对象、领域服务、`#[async_trait]` 仓储 trait；**零 `sea-orm` / 零 `axum` / 零 `tokio`** | 最先编译，约 1–2s 产出 `.rmeta`，解锁下游全线并行 |

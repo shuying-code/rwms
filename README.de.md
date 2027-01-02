@@ -74,6 +74,33 @@ Die Parallelitäts- und inkrementelle Cache-Einheit von Cargo ist das **Crate** 
 
 Die Aufteilung von `rwms` löst die Kopplung von 120 `.rs`-Dateien (11 `SeaORM`-Entitätsmodelle mit Proc-Macros, 11 SQLx-Repositories und 10 generische `Axum`-Controller) in einem einzigen Crate. Durch dynamisches Dispatching via `Arc<dyn *Repository>` sowie `jwt_utils` in `rwms-application` und `AppState` in `rwms-interfaces` kompilieren der **Web-Strang (`rwms-application` → `rwms-interfaces`) und der ORM-Strang (`rwms-infrastructure`) zu 100 % parallel** ohne gegenseitige Abhängigkeit:
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: Reine Domain (null SeaORM / Axum / Tokio, 1–2s .rmeta)"]
+        rwms_domain["rwms-domain<br/>Aggregate + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web und ORM 100 % parallel (Doppelstrang)"]
+        subgraph WebTrack["Strang A: App und Axum HTTP (null SeaORM)"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 Controller + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["Strang B: SeaORM-Makros und Persistenz (null Axum)"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 SeaORM-Modelle + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: Schlanke DI-Startschicht (default-members)"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | Schicht / Crate | Isolierte schwere Abhängigkeiten & Grenze | Direkter Nutzen |
 |---|---|---|
 | `crates/rwms-domain` | Aggregate, Value Objects, Domain-Services, `#[async_trait]`-Repository-Traits; **null `sea-orm` / null `axum` / null `tokio`** | Kompiliert zuerst, liefert `.rmeta` in ~1–2s und gibt alle nachgelagerten Stränge frei |

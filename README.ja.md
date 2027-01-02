@@ -74,6 +74,33 @@ Cargo の並列実行とインクリメンタルキャッシュの単位は **Cr
 
 `rwms` は 120 個の `.rs` ファイル（手続きマクロを持つ 11 個の `SeaORM` エンティティモデル、11 個の SQLx リポジトリ実装、10 個の `Axum` ジェネリックコントローラ）が単一 Crate に結合する課題を解消しています。`Arc<dyn *Repository>` の動的ディスパッチに加え、`jwt_utils` を `rwms-application`、`AppState` を `rwms-interfaces` に配置することで、**Web トラック（`rwms-application` → `rwms-interfaces`）と ORM トラック（`rwms-infrastructure`）が相互依存ゼロで 100% 並列コンパイル**できます。
 
+```mermaid
+flowchart BT
+    subgraph L0["L0: 純粋ドメイン（SeaORM / Axum / Tokio ゼロ、1–2s .rmeta）"]
+        rwms_domain["rwms-domain<br/>集約 + 12 Repository Trait"]
+    end
+
+    subgraph L1["L1: Web と ORM 100% デュアルトラック並列"]
+        subgraph WebTrack["トラック A: アプリ & Axum HTTP（SeaORM ゼロ）"]
+            rwms_application["rwms-application<br/>Service + jwt_utils"]
+            rwms_interfaces["rwms-interfaces<br/>10 コントローラ + AppState + axum"]
+            rwms_application --> rwms_interfaces
+        end
+        subgraph DbTrack["トラック B: SeaORM マクロ & 永続化（Axum ゼロ）"]
+            rwms_infrastructure["rwms-infrastructure<br/>11 SeaORM モデル + SQLx + app_config"]
+        end
+    end
+
+    subgraph L2["L2: 薄い DI 起動シェル（default-members）"]
+        rwms_server["rwms-server<br/>bin: rwms, build_app_state()"]
+    end
+
+    rwms_domain --> rwms_application
+    rwms_domain --> rwms_infrastructure
+    rwms_interfaces --> rwms_server
+    rwms_infrastructure --> rwms_server
+```
+
 | レイヤ / Crate | 分離された重い依存と境界 | 直接的な効果 |
 |---|---|---|
 | `crates/rwms-domain` | 集約、値オブジェクト、ドメインサービス、`#[async_trait]` リポジトリ trait（**`sea-orm` / `axum` / `tokio` ゼロ**） | 最初にコンパイルされ、約 1–2s で `.rmeta` を出力して下流を解放 |
